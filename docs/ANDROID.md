@@ -3,7 +3,14 @@
 Die Android-App ist dieselbe Oberfläche wie am Desktop, verpackt mit [Capacitor](https://capacitorjs.com).
 Das Android-Projekt liegt in `android/`. Hintergründe zum Abgleich: [SYNC.md](SYNC.md), Schritt 4.
 
-**Stand:** Die App läuft und speichert ihre Daten auf dem Handy. Handy-Layout, Google-Anmeldung und Abgleich folgen.
+**Stand:** Die App läuft mit eigenem Handy-Layout und speichert ihre Daten auf dem Handy. Google-Anmeldung und Abgleich folgen.
+
+## Handy-Layout
+
+Unter 760 px Breite schaltet die Oberfläche um (`src/renderer/src/lib/narrow.ts`, Stile in `app.css` unter „Phone layout“):
+Navigation unten, Seitenspalte und Details als ganze Seite, ToDo-Listen über ☰, Pop-ups als Fenster von unten, „+“ zum
+Anlegen. Der Kalender startet in der Tagesansicht. Die Zurück-Taste schließt erst Fenster und Details, geht dann zum
+Kalender und legt die App von dort in den Hintergrund (`lib/backButton.ts`). Am Desktop ändert sich nichts.
 
 ## Voraussetzungen
 

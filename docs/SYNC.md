@@ -148,7 +148,8 @@ Abschnitt „Geräte-Sync“ in den Optionen:
      API-Aufrufe in `src/shared/gsync/`, Speicher als Schnittstellen (`GoogleSyncStorage`, `CredentialStore`).
      Der Desktop behält nur die Anmeldung über den Browser und die Dateien. Google-IDs bleiben gleich (SHA-1 ohne Node, Test gegen Node).~~ ✅
    - ~~**4c** Capacitor-Hülle mit derselben Oberfläche, Daten im App-Speicher, läuft im Emulator ([ANDROID.md](ANDROID.md)).~~ ✅
-   - **4d** Handy-Layout: eine Spalte, Navigation unten, Bereiche als ganze Seiten statt Seitenleisten.
+   - ~~**4d** Handy-Layout (unter 760 px Breite): Navigation unten, Seitenspalte und Details als ganze Seite, ToDo-Listen als
+     Menü, Pop-ups als Fenster von unten, „+“-Knopf, Tag statt Woche, Android-Zurück-Taste.~~ ✅
    - **4e** Handy-Gegenstück zum Main-Prozess: Datenspeicher mit `RemoteLog`, Änderungs-Stempel, `GoogleSync` und
      `DeviceSync` aus `shared`, Speicher über `localStorage`. Anmeldung über Custom Tabs mit Android-OAuth-Client
      (Paketname `de.ember.planner`, SHA-1 des Signierschlüssels, eigenes URI-Schema).

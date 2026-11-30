@@ -1,5 +1,5 @@
-import { useEffect, useMemo } from 'react'
-import { Archive, CalendarDays, CheckCheck, Keyboard, Repeat, RotateCcw, Trash2, X } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Archive, CalendarDays, CheckCheck, Keyboard, Menu, Repeat, RotateCcw, Trash2, X } from 'lucide-react'
 import { ARCHIVE_DAYS, TRASH_DAYS, type Priority } from '@shared/types'
 import { childLists, listProgress, listScope } from '@shared/lists'
 import { useCalendarMap, useStore } from '../store'
@@ -17,6 +17,8 @@ import { NoteLinksField } from '../components/notes/NoteLinks'
 
 /** Organising view: all lists, grouped by deadline status, fully keyboard-operable. */
 export function TodosPage(): React.JSX.Element {
+  const [navOpen, setNavOpen] = useState(false)
+  const closeNav = (): void => setNavOpen(false)
   const data = useStore((s) => s.data!)
   const view = useStore((s) => s.todoView)
   const category = useStore((s) => s.todoCategory)
@@ -45,10 +47,12 @@ export function TodosPage(): React.JSX.Element {
 
   return (
     <div className="todos-page">
-      <aside className="sidebar">
-        <SmartViews />
+      {/* phone: the lists open as a drawer from the header button */}
+      {navOpen && <div className="drawer-backdrop" onClick={() => setNavOpen(false)} />}
+      <aside className={`sidebar ${navOpen ? 'drawer-open' : ''}`}>
+        <SmartViews onPick={closeNav} />
         <TodoGoalsSection />
-        <ListsSection />
+        <ListsSection onPick={closeNav} />
         <TodoTemplatesSection />
         <CategoriesSection />
         <div className="sidebar-foot">
@@ -62,6 +66,9 @@ export function TodosPage(): React.JSX.Element {
 
       <section className="todos-main">
         <header className="todos-head">
+          <button className="icon-btn phone-only todos-nav-btn" onClick={() => setNavOpen(true)} aria-label="Listen anzeigen" title="Listen">
+            <Menu size={18} />
+          </button>
           <div>
             {parent && (
               <button className="link-btn project-crumb" onClick={() => setView(`list:${parent.id}`)}>
