@@ -1,12 +1,11 @@
 import { createHash, randomBytes } from 'crypto'
 import { createServer, type Server } from 'http'
 import type { AddressInfo } from 'net'
-import { GOOGLE_AUTH_URL, GOOGLE_SCOPES } from '@shared/google'
-import { postToken, type TokenResponse } from '@shared/gsync/client'
+import { buildAuthUrl, postToken, type TokenResponse } from '@shared/gsync/client'
 import { GoogleAuthError } from '@shared/gsync/errors'
 
 export { GoogleAuthError } from '@shared/gsync/errors'
-export { missingScopes, refreshAccessToken, type TokenResponse } from '@shared/gsync/client'
+export { buildAuthUrl, missingScopes, refreshAccessToken, type TokenResponse } from '@shared/gsync/client'
 
 /** RFC 7636: 43–128 chars from the unreserved set; base64url of 32 random bytes = 43 chars */
 export function createVerifier(): string {
@@ -17,30 +16,6 @@ export function challengeFor(verifier: string): string {
   return createHash('sha256').update(verifier).digest('base64url')
 }
 
-export function buildAuthUrl(p: {
-  clientId: string
-  redirectUri: string
-  challenge: string
-  state: string
-  /** extra scopes on top of the calendar ones, e.g. Drive for device sync */
-  extraScopes?: readonly string[]
-}): string {
-  const q = new URLSearchParams({
-    client_id: p.clientId,
-    redirect_uri: p.redirectUri,
-    response_type: 'code',
-    scope: [...GOOGLE_SCOPES, ...(p.extraScopes ?? [])].join(' '),
-    code_challenge: p.challenge,
-    code_challenge_method: 'S256',
-    state: p.state,
-    // offline + consent: always hand out a refresh token, even on reconnect
-    access_type: 'offline',
-    prompt: 'consent',
-    // keep earlier grants when asking for more
-    include_granted_scopes: 'true'
-  })
-  return `${GOOGLE_AUTH_URL}?${q.toString()}`
-}
 
 
 const PAGE = (title: string, text: string): string => `<!doctype html><html lang="de"><head><meta charset="utf-8">

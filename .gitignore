@@ -7,3 +7,6 @@ dist-web/
 
 # Recherche-Notizen
 research_notes/
+
+# lokale Einstellungen (z. B. Client-ID für die Android-App)
+.env.local

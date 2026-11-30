@@ -1,4 +1,6 @@
+import { Capacitor } from '@capacitor/core'
 import { createDemoData } from './demo'
+import { createPhoneHost } from '../mobile/host'
 import { normalizeData, type AppData, type LoadResult, type ReminderPayload, type TitleBarTheme } from '@shared/types'
 import type { RemoteChange } from '@shared/patch'
 import type { GoogleApi } from '@shared/google'
@@ -28,7 +30,7 @@ export interface BackupInfo {
 }
 
 export interface PlannerApi {
-  kind: 'electron' | 'browser'
+  kind: 'electron' | 'browser' | 'android'
   platform: string
   load(): Promise<LoadResult>
   /** `baseSeq`: number of the last remote change already contained in `data` */
@@ -47,11 +49,11 @@ export interface PlannerApi {
   onOpenEvent(cb: (eventId: string) => void): () => void
   onOpenTodo(cb: (todoId: string) => void): () => void
   onNewEvent(cb: () => void): () => void
-  /** only in the desktop app */
+  /** desktop and Android */
   google?: GoogleApi
   /** only in the desktop app */
   discord?: DiscordApi
-  /** device sync over the Google account; desktop only */
+  /** device sync over the Google account; desktop and Android */
   deviceSync?: DeviceSyncApi
   /** only in the desktop app */
   updates?: UpdateApi
@@ -140,4 +142,10 @@ const browserApi: PlannerApi = {
   onNewEvent: noop
 }
 
-export const api: PlannerApi = window.api ?? browserApi
+/** Android app: the browser fallback for files, plus data, Google and device sync from the phone host */
+function phoneApi(): PlannerApi {
+  const host = createPhoneHost({ defaultClientId: import.meta.env.VITE_ANDROID_CLIENT_ID || undefined })
+  return { ...browserApi, kind: 'android', platform: 'android', ...host }
+}
+
+export const api: PlannerApi = window.api ?? (Capacitor.isNativePlatform() ? phoneApi() : browserApi)
