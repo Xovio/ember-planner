@@ -11,6 +11,9 @@
     "start": "electron-vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "web": "vite --config vite.web.config.ts",
+    "web:build": "vite build --config vite.web.config.ts",
+    "android:sync": "npm run web:build && cap sync android",
+    "android:open": "cap open android",
     "test": "vitest run",
     "test:watch": "vitest",
     "icon": "node --no-warnings scripts/make-icon.mts",
@@ -19,11 +22,16 @@
     "release": "electron-vite build && electron-builder --win nsis --publish always"
   },
   "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/browser": "^8.0.5",
+    "@capacitor/core": "^8.6.3",
     "date-fns": "^4.1.0",
     "electron-updater": "^6.8.11",
     "rrule": "^2.8.1"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.6.3",
     "@fontsource-variable/inter": "^5.2.5",
     "@types/node": "^22.10.0",
     "@types/react": "^19.1.0",

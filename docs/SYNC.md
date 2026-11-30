@@ -147,8 +147,11 @@ Abschnitt „Geräte-Sync“ in den Optionen:
    - ~~**4b** Google-Kalender-Sync plattformunabhängig: Abgleich, Outbox, Mapping, Schreiben, Token-Erneuerung und
      API-Aufrufe in `src/shared/gsync/`, Speicher als Schnittstellen (`GoogleSyncStorage`, `CredentialStore`).
      Der Desktop behält nur die Anmeldung über den Browser und die Dateien. Google-IDs bleiben gleich (SHA-1 ohne Node, Test gegen Node).~~ ✅
-   - **4c** Capacitor-Hülle mit derselben Oberfläche: Daten im App-Speicher, `PlannerApi` fürs Handy, Anmeldung über
-     Custom Tabs mit Android-OAuth-Client. Braucht Android Studio (SDK) und JDK 17+ auf dem PC.
+   - ~~**4c** Capacitor-Hülle mit derselben Oberfläche, Daten im App-Speicher, läuft im Emulator ([ANDROID.md](ANDROID.md)).~~ ✅
+   - **4d** Handy-Layout: eine Spalte, Navigation unten, Bereiche als ganze Seiten statt Seitenleisten.
+   - **4e** Handy-Gegenstück zum Main-Prozess: Datenspeicher mit `RemoteLog`, Änderungs-Stempel, `GoogleSync` und
+     `DeviceSync` aus `shared`, Speicher über `localStorage`. Anmeldung über Custom Tabs mit Android-OAuth-Client
+     (Paketname `de.ember.planner`, SHA-1 des Signierschlüssels, eigenes URI-Schema).
 5. **Weitergabe an die Öffentlichkeit:** Datenschutzerklärung, Google-Prüfung. Erst, wenn die App veröffentlicht werden soll.
 
 Später möglich:

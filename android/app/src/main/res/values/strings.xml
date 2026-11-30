@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Ember Planner</string>
+    <string name="title_activity_main">Ember Planner</string>
+    <string name="package_name">de.ember.planner</string>
+    <string name="custom_url_scheme">de.ember.planner</string>
+</resources>
