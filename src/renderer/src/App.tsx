@@ -18,6 +18,7 @@ import { ShortcutHelp } from './components/ShortcutHelp'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { AnnounceDialog } from './components/discord/AnnounceDialog'
 import { Companion } from './components/character/Companion'
+import { useBackButton } from './lib/backButton'
 
 export function App(): React.JSX.Element {
   const data = useStore((s) => s.data)
@@ -69,6 +70,7 @@ export function App(): React.JSX.Element {
   }, [])
 
   useKeyboardShortcuts()
+  useBackButton()
 
   if (!data) {
     return (

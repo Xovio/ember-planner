@@ -75,7 +75,7 @@ export function CalendarPage(): React.JSX.Element {
             </button>
           </div>
           <h1 className="toolbar-title">{rangeTitle(view, cursor)}</h1>
-          <div className="btn-pair">
+          <div className="btn-pair desk-only">
             <button className="icon-btn" onClick={undo} disabled={!canUndo} title="Rückgängig (Strg+Z)" aria-label="Rückgängig">
               <Undo2 size={17} />
             </button>
@@ -83,7 +83,7 @@ export function CalendarPage(): React.JSX.Element {
               <Redo2 size={17} />
             </button>
           </div>
-          <button className="icon-btn" onClick={openPalette} title="Suchen & Befehle (Strg+K)" aria-label="Suchen">
+          <button className="icon-btn desk-only" onClick={openPalette} title="Suchen & Befehle (Strg+K)" aria-label="Suchen">
             <Search size={17} />
           </button>
           <div className="segmented" role="tablist" aria-label="Ansicht">
@@ -115,6 +115,9 @@ export function CalendarPage(): React.JSX.Element {
         </div>
       </section>
       {showPanel && <RightPanel />}
+      <button className="fab phone-only" onClick={() => openAdd()} aria-label="Neu anlegen" title="Neu">
+        <Plus size={24} strokeWidth={2.4} />
+      </button>
     </div>
   )
 }

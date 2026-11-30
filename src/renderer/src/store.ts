@@ -27,6 +27,7 @@ import {
 import { applyPatch, type RemoteChange } from '@shared/patch'
 import { isCalendarLocked } from '@shared/google'
 import { api, isDemo } from './lib/api'
+import { isNarrow } from './lib/narrow'
 import { holidayOn } from '@shared/holidays'
 import { daysBetween, localDate, nextRecurrence, parseLocalDate, weeklyRollover } from '@shared/todo'
 import { completeRepeatable, cooldownLeft, formatLeft, isCoolingDown, undoRepeatable } from '@shared/repeatable'
@@ -441,7 +442,10 @@ export const useStore = create<State>((set, get) => {
     async init() {
       const { data, seq } = await api.load()
       remoteSeq = seq
-      set({ data, view: data.settings.defaultView })
+      // phone: one day fits the screen, and the side column would cover the calendar
+      const narrow = isNarrow()
+      set({ data, view: narrow && data.settings.defaultView === 'week' ? 'day' : data.settings.defaultView })
+      if (narrow && data.settings.showTodoPanel) get().togglePanel(false)
       // empty the trash of entries older than TRASH_DAYS (not undoable: they expired)
       const cutoff = new Date(Date.now() - TRASH_DAYS * 86400000).toISOString()
       const expired = (x: { deletedAt?: string }): boolean => (x.deletedAt ?? '') < cutoff
@@ -489,7 +493,9 @@ export const useStore = create<State>((set, get) => {
     /* ── selection & overlays ── */
     select(selection) {
       set({ selection, preview: null, quickCreate: null, ...(selection ? { rightTab: 'details' as const } : {}) })
-      if (selection && !get().data?.settings.showTodoPanel) get().togglePanel(true)
+      // phone: other pages show the details themselves; the calendar's column stays as it was
+      const elsewhere = isNarrow() && get().page !== 'plan'
+      if (selection && !elsewhere && !get().data?.settings.showTodoPanel) get().togglePanel(true)
     },
     selectEvent: (id, occurrenceStart) =>
       // placeholders are not events: they open "Fertig machen" instead (see clickOccurrence)

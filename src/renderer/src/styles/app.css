@@ -4034,3 +4034,201 @@ input[type='time'].input {
 .device-sync-section .settings-note svg {
   vertical-align: -2px;
 }
+
+/* ═════════════ Phone layout (≤ 760 px, see lib/narrow.ts) ═════════════
+   One column, navigation at the bottom, side columns as full pages, popovers as bottom sheets. */
+.phone-only {
+  display: none !important;
+}
+@media (max-width: 760px) {
+  :root {
+    --phone-nav-h: 62px;
+  }
+  .phone-only {
+    display: inline-flex !important;
+  }
+  .desk-only {
+    display: none !important;
+  }
+
+  /* navigation bar at the bottom */
+  .app-body {
+    flex-direction: column;
+  }
+  .page {
+    border-left: none;
+    border-top-left-radius: 0;
+  }
+  .rail {
+    order: 2;
+    width: 100%;
+    height: var(--phone-nav-h);
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: stretch;
+    gap: 0;
+    padding: 4px 2px;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .rail-spacer {
+    display: none;
+  }
+  .rail-item {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+    justify-content: center;
+    padding: 4px 0;
+    font-size: 10px;
+  }
+  .rail-item span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .titlebar {
+    height: 34px;
+  }
+
+  /* calendar: toolbar in two rows, side column as full page */
+  .calendar-page .toolbar {
+    height: auto;
+    flex-wrap: wrap;
+    row-gap: 6px;
+    padding: 8px 10px;
+  }
+  /* title row: date on the left, the side-column button on the right */
+  .calendar-page .toolbar > .icon-btn:last-child {
+    order: -1;
+  }
+  .calendar-page .toolbar-title {
+    order: -1;
+    flex: 1 1 calc(100% - 50px);
+    min-width: 0;
+    margin-left: 2px;
+    font-size: 17px;
+  }
+  .calendar-page .toolbar {
+    gap: 4px;
+  }
+  .calendar-page .toolbar > .btn-outline {
+    padding: 0 10px;
+  }
+  .calendar-page .segmented {
+    margin-left: auto;
+  }
+  .calendar-page .segmented button {
+    padding: 0 7px;
+    font-size: 12px;
+  }
+  /* .app-body: wins over the 900 px drawer rule in ux.css */
+  .app-body .right-panel {
+    position: fixed;
+    top: 34px;
+    left: 0;
+    right: 0;
+    bottom: var(--phone-nav-h);
+    width: auto;
+    z-index: 45;
+    border-left: none;
+    box-shadow: none;
+  }
+  .fab {
+    position: fixed;
+    right: 16px;
+    bottom: calc(var(--phone-nav-h) + 16px);
+    z-index: 30;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent);
+    color: var(--text-on-accent);
+    box-shadow: var(--shadow);
+  }
+
+  /* ToDos: lists as a drawer */
+  .todos-page .sidebar {
+    display: flex;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(300px, 85vw);
+    z-index: 90;
+    background: var(--surface-1);
+    box-shadow: var(--shadow);
+    transform: translateX(-105%);
+    transition: transform 0.2s var(--ease);
+  }
+  .todos-page .sidebar.drawer-open {
+    transform: none;
+  }
+  .todos-page .sidebar-foot {
+    display: none;
+  }
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 89;
+    background: rgba(10, 5, 4, 0.4);
+  }
+  .todos-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .todos-nav-btn {
+    flex: none;
+    align-self: flex-start;
+    margin-top: 2px;
+  }
+
+  /* popovers (event preview, quick create) as sheets above the navigation */
+  .popover {
+    left: 8px !important;
+    right: 8px !important;
+    top: auto !important;
+    bottom: calc(var(--phone-nav-h) + 8px) !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+  .overlay-backdrop {
+    padding-top: 6vh;
+  }
+
+  /* other pages */
+  .character-page {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px;
+  }
+  .char-stage {
+    position: static;
+  }
+  .settings-page h1 {
+    font-size: 22px;
+  }
+  .settings-row {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .settings-control {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  .chip-select {
+    justify-content: flex-start;
+  }
+  .companion {
+    left: 10px;
+    bottom: calc(var(--phone-nav-h) + 10px);
+  }
+  .toasts {
+    bottom: calc(var(--phone-nav-h) + 8px);
+  }
+}
