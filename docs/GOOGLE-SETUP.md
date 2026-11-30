@@ -88,6 +88,30 @@ Google-Konto an und sieht nur ihre eigenen Kalender und Sync-Daten.
 - Bei der Anmeldung erscheint die Warnung „nicht überprüft“. Über **Erweitert → Weiter zu Ember Planner** geht es weiter.
 - Ohne Überprüfung durch Google sind höchstens **100 Personen** möglich. Für den Freundeskreis reicht das.
 
+## 9. Android-App verbinden
+
+Die Android-App braucht einen **eigenen Zugang vom Typ Android** im selben Cloud-Projekt. Die Client-ID vom Desktop
+funktioniert dort nicht.
+
+1. **Clients → Client erstellen**, Anwendungstyp **Android**, Name z. B. `Ember Planner Android`.
+2. **Paketname:** `de.ember.planner`
+3. **SHA-1-Fingerabdruck:** der des Schlüssels, mit dem die App gebaut wird. Für selbst gebaute Testversionen ist das der
+   Debug-Schlüssel auf deinem PC:
+
+   ```powershell
+   & "D:\AndroidStudio\jbr\bin\keytool.exe" -list -v -keystore "$env:USERPROFILE\.android\debug.keystore" -alias androiddebugkey -storepass android
+   ```
+
+   Gebraucht wird die Zeile `SHA1: …`.
+4. Unter **Erweiterte Einstellungen** das Häkchen **„Benutzerdefiniertes URI-Schema aktivieren“** setzen. Darüber kommt
+   die Anmeldung zurück in die App (`de.ember.planner:/oauth2redirect`).
+5. **Erstellen** und die **Client-ID** kopieren. Einen Clientschlüssel gibt es bei Android nicht.
+6. In der App **Optionen → Google Kalender** die Client-ID eintragen und auf **Speichern und verbinden** tippen.
+   Damit Freunde sie nicht abtippen müssen, kann sie fest in die App: siehe [ANDROID.md](ANDROID.md).
+
+Der Geräte-Sync wird am Handy genauso eingeschaltet wie am Desktop (Schritt 7). Für den Abgleich mit dem PC
+musst du dich mit **demselben Google-Konto** anmelden.
+
 ## Verbindung trennen
 
 **Optionen → Google Kalender → Trennen** widerruft den Zugriff und löscht das gespeicherte Token. Die Google-Kalender
@@ -103,4 +127,5 @@ Zusätzlich kannst du den Zugriff jederzeit unter [myaccount.google.com/permissi
 | „Es fehlt die Berechtigung für …“ | Bei der Anmeldung wurde ein Häkchen entfernt: neu verbinden und beide Häkchen setzen |
 | „Google Calendar API wurde nicht aktiviert“ | Schritt 2 im richtigen Projekt nachholen; danach ein paar Minuten warten |
 | „Die Google Drive API ist im Cloud-Projekt nicht aktiviert“ | Schritt 2.3 nachholen, ein paar Minuten warten, dann **Jetzt abgleichen** |
+| Android: „Fehler 400: invalid_request“ oder „redirect_uri_mismatch“ | Beim Android-Zugang fehlt das Häkchen für das URI-Schema (Schritt 9.4), oder Paketname bzw. SHA-1 stimmen nicht |
 | „Der Zugriff auf den App-Ordner in Google Drive fehlt“ | Unter **Optionen → Geräte-Sync** auf **Freigeben** klicken und das Häkchen für Drive setzen |

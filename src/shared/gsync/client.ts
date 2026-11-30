@@ -1,6 +1,7 @@
 import {
   DRIVE_SCOPE,
   GOOGLE_API,
+  GOOGLE_AUTH_URL,
   GOOGLE_REVOKE_URL,
   GOOGLE_SCOPES,
   GOOGLE_TOKEN_URL,
@@ -20,6 +21,32 @@ export interface TokenResponse {
   expires_in: number
   refresh_token?: string
   scope?: string
+}
+
+/** consent URL for the installed-app flow (PKCE); desktop and Android only differ in `redirectUri` */
+export function buildAuthUrl(p: {
+  clientId: string
+  redirectUri: string
+  challenge: string
+  state: string
+  /** extra scopes on top of the calendar ones, e.g. Drive for device sync */
+  extraScopes?: readonly string[]
+}): string {
+  const q = new URLSearchParams({
+    client_id: p.clientId,
+    redirect_uri: p.redirectUri,
+    response_type: 'code',
+    scope: [...GOOGLE_SCOPES, ...(p.extraScopes ?? [])].join(' '),
+    code_challenge: p.challenge,
+    code_challenge_method: 'S256',
+    state: p.state,
+    // offline + consent: always hand out a refresh token, even on reconnect
+    access_type: 'offline',
+    prompt: 'consent',
+    // keep earlier grants when asking for more
+    include_granted_scopes: 'true'
+  })
+  return `${GOOGLE_AUTH_URL}?${q.toString()}`
 }
 
 /** missing calendar scopes in German, or null when everything was granted */

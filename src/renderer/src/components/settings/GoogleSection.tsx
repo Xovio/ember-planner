@@ -59,6 +59,8 @@ export function GoogleSection(): React.JSX.Element {
   if (!status) return <section className="settings-section" />
 
   const showForm = status.state === 'unconfigured' || editing
+  // Android clients have no secret, and their client id is a different one (docs/GOOGLE-SETUP.md)
+  const android = api.kind === 'android'
 
   const saveAndConnect = async (): Promise<void> => {
     const s = await run(google.configure(clientId, secret))
@@ -89,7 +91,9 @@ export function GoogleSection(): React.JSX.Element {
       {showForm ? (
         <div className="google-setup">
           <p className="settings-note">
-            Für den Abgleich brauchst du einmalig eine eigene Client-ID aus der Google Cloud Console (ca. 10 Minuten).{' '}
+            {android
+              ? 'Trag die Client-ID des Android-Zugangs aus der Google Cloud Console ein (nicht die vom Desktop).'
+              : 'Für den Abgleich brauchst du einmalig eine eigene Client-ID aus der Google Cloud Console (ca. 10 Minuten).'}{' '}
             <a href={GOOGLE_SETUP_URL} target="_blank" rel="noreferrer">
               Zur Anleitung <ExternalLink size={12} />
             </a>
@@ -104,17 +108,19 @@ export function GoogleSection(): React.JSX.Element {
               spellCheck={false}
             />
           </label>
-          <label className="google-field">
-            <span>Clientschlüssel</span>
-            <input
-              className="input"
-              type="password"
-              value={secret}
-              placeholder="GOCSPX-…"
-              onChange={(e) => setSecret(e.target.value)}
-              spellCheck={false}
-            />
-          </label>
+          {!android && (
+            <label className="google-field">
+              <span>Clientschlüssel</span>
+              <input
+                className="input"
+                type="password"
+                value={secret}
+                placeholder="GOCSPX-…"
+                onChange={(e) => setSecret(e.target.value)}
+                spellCheck={false}
+              />
+            </label>
+          )}
           <div className="google-actions">
             <button className="btn btn-primary sm" disabled={!clientId.trim()} onClick={() => void saveAndConnect()}>
               Speichern und verbinden

@@ -3,7 +3,8 @@
 Die Android-App ist dieselbe Oberfläche wie am Desktop, verpackt mit [Capacitor](https://capacitorjs.com).
 Das Android-Projekt liegt in `android/`. Hintergründe zum Abgleich: [SYNC.md](SYNC.md), Schritt 4.
 
-**Stand:** Die App läuft mit eigenem Handy-Layout und speichert ihre Daten auf dem Handy. Google-Anmeldung und Abgleich folgen.
+**Stand:** Die App läuft mit eigenem Handy-Layout, speichert ihre Daten auf dem Handy und gleicht sich über Google ab:
+Google-Kalender wie am Desktop und alles andere über den Geräte-Sync. Erinnerungen als Handy-Benachrichtigung fehlen noch.
 
 ## Handy-Layout
 
@@ -41,7 +42,26 @@ $env:JAVA_HOME = "D:\AndroidStudio\jbr"; cd android; .\gradlew.bat installDebug
 
 `installDebug` installiert die App auf dem laufenden Emulator bzw. dem angeschlossenen Handy.
 
+## Google-Anmeldung und Abgleich
+
+Einrichtung des Android-Zugangs: [GOOGLE-SETUP.md](GOOGLE-SETUP.md), Schritt 9. Die App meldet sich über einen
+Chrome-Tab an und kommt über `de.ember.planner:/oauth2redirect` zurück (`src/renderer/src/mobile/auth.ts`).
+
+Am Handy gibt es keinen Main-Prozess. Seine Aufgaben übernimmt `src/renderer/src/mobile/host.ts` mit demselben
+gemeinsamen Code: Datenspeicher (`shared/dataCore.ts`), Änderungs-Stempel, Google-Kalender-Sync (`shared/gsync/`) und
+Geräte-Sync (`shared/syncEngine.ts`). Abgeglichen wird beim Start, alle 5 Minuten, beim Zurückkehren in die App und kurz
+nach Änderungen.
+
+**Client-ID fest einbauen** (für Freunde): Datei `.env.local` im Projektordner anlegen mit
+
+```
+VITE_ANDROID_CLIENT_ID=123456-abc.apps.googleusercontent.com
+```
+
+und danach `npm run android:sync`. Die App trägt die ID dann beim ersten Start selbst ein. Eine Client-ID ist kein
+Geheimnis, die Datei steht trotzdem nicht im Repo.
+
 ## Daten
 
-Die App speichert ihre Daten im Speicher der App-Ansicht (wie die Web-Vorschau). Sie bleiben beim Schließen und
+Die App speichert ihre Daten und die Google-Anmeldung im Speicher der App-Ansicht. Andere Apps kommen da nicht heran. Sie bleiben beim Schließen und
 Neustarten erhalten und verschwinden nur, wenn man die App deinstalliert oder ihre Daten in den Android-Einstellungen löscht.

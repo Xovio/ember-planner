@@ -150,9 +150,10 @@ Abschnitt „Geräte-Sync“ in den Optionen:
    - ~~**4c** Capacitor-Hülle mit derselben Oberfläche, Daten im App-Speicher, läuft im Emulator ([ANDROID.md](ANDROID.md)).~~ ✅
    - ~~**4d** Handy-Layout (unter 760 px Breite): Navigation unten, Seitenspalte und Details als ganze Seite, ToDo-Listen als
      Menü, Pop-ups als Fenster von unten, „+“-Knopf, Tag statt Woche, Android-Zurück-Taste.~~ ✅
-   - **4e** Handy-Gegenstück zum Main-Prozess: Datenspeicher mit `RemoteLog`, Änderungs-Stempel, `GoogleSync` und
+   - ~~**4e** Handy-Gegenstück zum Main-Prozess: Datenspeicher mit `RemoteLog`, Änderungs-Stempel, `GoogleSync` und
      `DeviceSync` aus `shared`, Speicher über `localStorage`. Anmeldung über Custom Tabs mit Android-OAuth-Client
-     (Paketname `de.ember.planner`, SHA-1 des Signierschlüssels, eigenes URI-Schema).
+     (Paketname `de.ember.planner`, SHA-1 des Signierschlüssels, eigenes URI-Schema).~~ ✅ (`src/renderer/src/mobile/`, Einrichtung in GOOGLE-SETUP.md Schritt 9)
+   - **4f** Erinnerungen als Android-Benachrichtigung; echter Test mit Google-Konto auf Handy und PC.
 5. **Weitergabe an die Öffentlichkeit:** Datenschutzerklärung, Google-Prüfung. Erst, wenn die App veröffentlicht werden soll.
 
 Später möglich:
