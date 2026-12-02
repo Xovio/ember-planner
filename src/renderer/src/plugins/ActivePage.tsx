@@ -1,3 +1,4 @@
+import { ErrorBoundary } from '../components/ErrorBoundary'
 import { useStore } from '../store'
 import { getPage, usePages } from './registry'
 
@@ -8,5 +9,9 @@ export function ActivePage(): React.JSX.Element | null {
   const def = getPage(page) ?? getPage('plan')
   if (!def) return null
   const Comp = def.component
-  return <Comp key={def.id} />
+  return (
+    <ErrorBoundary scope="page" resetKey={def.id}>
+      <Comp key={def.id} />
+    </ErrorBoundary>
+  )
 }

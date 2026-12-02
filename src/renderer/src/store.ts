@@ -528,9 +528,10 @@ export const useStore = create<State>((set, get) => {
       if (!cur || seq <= remoteSeq) return
       remoteSeq = seq
       // rebase the undo history so undoing a local step does not revert the remote change
-      for (const entry of past) entry.data = applyPatch(entry.data, patch)
-      for (const entry of future) entry.data = applyPatch(entry.data, patch)
-      set({ data: applyPatch(cur, patch) })
+      for (const entry of past) entry.data = normalizeData(applyPatch(entry.data, patch))
+      for (const entry of future) entry.data = normalizeData(applyPatch(entry.data, patch))
+      // the same shape a restart would load, so synced data can't leave gaps the UI trips over
+      set({ data: normalizeData(applyPatch(cur, patch)) })
     },
 
     /* ── history ── */
