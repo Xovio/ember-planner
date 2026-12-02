@@ -4,14 +4,40 @@ import { absolutePath, type NoteEntry, type NoteLink, type ObsidianVault } from 
 import { api } from './api'
 import { useStore } from '../store'
 
+/** one note shown in the preview; `heading` scrolls there */
+export interface PreviewTarget {
+  link: NoteLink
+  heading?: string
+}
+
 interface NotesState {
   entries: NoteEntry[]
   /** 'off' = no vault switched on (or browser build) */
   status: 'off' | 'loading' | 'ready'
+  /** notes opened in the preview, the last one is shown; wikilinks push, "Zurück" pops */
+  preview: PreviewTarget[]
 }
 
 /** the Obsidian note index, kept current by the main process */
-export const useNotes = create<NotesState>(() => ({ entries: [], status: 'off' }))
+export const useNotes = create<NotesState>(() => ({ entries: [], status: 'off', preview: [] }))
+
+/** shows a note in the in-app preview (replacing what was open) */
+export function previewNote(link: NoteLink, heading?: string): void {
+  useNotes.setState({ preview: [{ link, ...(heading ? { heading } : {}) }] })
+}
+
+/** follows a wikilink inside the preview; "Zurück" returns */
+export function pushPreview(link: NoteLink, heading?: string): void {
+  useNotes.setState((s) => ({ preview: [...s.preview, { link, ...(heading ? { heading } : {}) }].slice(-30) }))
+}
+
+export const previewBack = (): void => useNotes.setState((s) => ({ preview: s.preview.slice(0, -1) }))
+export const closePreview = (): void => useNotes.setState({ preview: [] })
+
+/** absolute path of a linked note in a switched-on vault */
+export function noteAbsPath(link: Pick<NoteLink, 'vault' | 'path'>): string | null {
+  return absolutePath(link, enabledRefs(useStore.getState().data?.settings.obsidianVaults ?? []))
+}
 
 const enabledRefs = (vaults: ObsidianVault[]): { name: string; path: string }[] =>
   vaults.filter((v) => v.enabled).map(({ name, path }) => ({ name, path }))

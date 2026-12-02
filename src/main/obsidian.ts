@@ -2,7 +2,7 @@ import { app, dialog, ipcMain, shell, type BrowserWindow } from 'electron'
 import { execFile } from 'child_process'
 import { watch, type FSWatcher } from 'fs'
 import { open, readdir, readFile, stat } from 'fs/promises'
-import { join, relative } from 'path'
+import { basename, dirname, extname, join, relative } from 'path'
 import {
   folderOf,
   isInside,
@@ -62,9 +62,29 @@ async function templateFolders(vaultPath: string): Promise<string[]> {
     .filter(Boolean)
 }
 
-/** all Markdown notes of one vault – read only, nothing is ever written */
-export async function indexVault(v: VaultRef): Promise<NoteEntry[]> {
+const IMAGE_TYPES: Record<string, string> = {
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
+  '.bmp': 'image/bmp',
+  '.avif': 'image/avif'
+}
+const MAX_NOTE_BYTES = 2 * 1024 * 1024
+const MAX_IMAGE_BYTES = 15 * 1024 * 1024
+
+interface VaultScan {
+  notes: NoteEntry[]
+  /** images by lower-case file name, for `![[Pasted image ….png]]` */
+  images: Map<string, string[]>
+}
+
+/** all Markdown notes (and image files) of one vault – read only, nothing is ever written */
+export async function scanVault(v: VaultRef): Promise<VaultScan> {
   const out: NoteEntry[] = []
+  const images = new Map<string, string[]>()
   const skip = await templateFolders(v.path)
   const walk = async (dir: string): Promise<void> => {
     let items
@@ -79,7 +99,13 @@ export async function indexVault(v: VaultRef): Promise<NoteEntry[]> {
         if (!SKIP_DIRS.has(it.name) && !it.name.startsWith('.')) await walk(abs)
         continue
       }
-      if (!it.isFile() || !it.name.toLowerCase().endsWith('.md')) continue
+      if (!it.isFile()) continue
+      if (IMAGE_TYPES[extname(it.name).toLowerCase()]) {
+        const key = it.name.toLowerCase()
+        images.set(key, [...(images.get(key) ?? []), abs])
+        continue
+      }
+      if (!it.name.toLowerCase().endsWith('.md')) continue
       const path = relative(v.path, abs).split('\\').join('/')
       const lower = path.toLowerCase()
       if (skip.some((f) => lower.startsWith(`${f}/`))) continue
@@ -102,13 +128,24 @@ export async function indexVault(v: VaultRef): Promise<NoteEntry[]> {
     }
   }
   await walk(v.path)
-  return out
+  return { notes: out, images }
+}
+
+async function isFileUnder(abs: string, root: string, maxBytes: number): Promise<boolean> {
+  if (!isInside(abs, root)) return false
+  try {
+    const st = await stat(abs)
+    return st.isFile() && st.size <= maxBytes
+  } catch {
+    return false
+  }
 }
 
 /** keeps an index of the chosen vaults and refreshes it when files change */
 class VaultIndex {
   private vaults: VaultRef[] = []
   private entries = new Map<string, NoteEntry[]>()
+  private images = new Map<string, Map<string, string[]>>()
   private watchers = new Map<string, FSWatcher>()
   private timers = new Map<string, NodeJS.Timeout>()
 
@@ -133,6 +170,7 @@ class VaultIndex {
       w.close()
       this.watchers.delete(path)
       this.entries.delete(path)
+      this.images.delete(path)
     }
     this.vaults = valid
     await Promise.all(valid.map((v) => this.refresh(v)))
@@ -145,8 +183,55 @@ class VaultIndex {
     return absPath.toLowerCase().endsWith('.md') && this.vaults.some((v) => isInside(absPath, v.path))
   }
 
+  private vaultOf(absPath: string): VaultRef | undefined {
+    return this.vaults.find((v) => isInside(absPath, v.path))
+  }
+
+  /** text of a note inside an indexed vault, or null */
+  async read(absPath: string): Promise<string | null> {
+    const v = this.vaultOf(absPath)
+    if (!v || !absPath.toLowerCase().endsWith('.md') || !(await isFileUnder(absPath, v.path, MAX_NOTE_BYTES))) return null
+    try {
+      return await readFile(absPath, 'utf8')
+    } catch {
+      return null
+    }
+  }
+
+  /**
+   * An image a note embeds, as a data URL: `ref` relative to the note, to the vault root, or –
+   * like Obsidian's `![[name.png]]` – just a file name found anywhere in the vault.
+   */
+  async image(noteAbsPath: string, ref: string): Promise<string | null> {
+    const v = this.vaultOf(noteAbsPath)
+    if (!v || /^[a-z][a-z0-9+.-]*:/i.test(ref)) return null
+    let name = ref.split(/[?#]/)[0]
+    try {
+      name = decodeURIComponent(name)
+    } catch {
+      /* keep as written */
+    }
+    if (!IMAGE_TYPES[extname(name).toLowerCase()]) return null
+    const candidates = [join(dirname(noteAbsPath), name), join(v.path, name)]
+    const byName = this.images.get(v.path)?.get(basename(name).toLowerCase()) ?? []
+    // with several files of that name, prefer the one closest to the note
+    candidates.push(...[...byName].sort((a, b) => Number(!isInside(a, dirname(noteAbsPath))) - Number(!isInside(b, dirname(noteAbsPath)))))
+    for (const abs of candidates) {
+      if (!(await isFileUnder(abs, v.path, MAX_IMAGE_BYTES))) continue
+      try {
+        const data = await readFile(abs)
+        return `data:${IMAGE_TYPES[extname(abs).toLowerCase()]};base64,${data.toString('base64')}`
+      } catch {
+        /* try the next one */
+      }
+    }
+    return null
+  }
+
   private async refresh(v: VaultRef): Promise<void> {
-    this.entries.set(v.path, await indexVault(v))
+    const scan = await scanVault(v)
+    this.entries.set(v.path, scan.notes)
+    this.images.set(v.path, scan.images)
   }
 
   private watch(v: VaultRef): void {
@@ -205,6 +290,12 @@ export function registerObsidianIpc(win: () => BrowserWindow | null): () => void
     if (wasRunning === false) setTimeout(() => void shell.openExternal(uri).catch(() => {}), COLD_START_MS)
     return true
   })
+
+  ipcMain.handle('obsidian:read', (_e, absPath: string) => (typeof absPath === 'string' ? index.read(absPath) : null))
+
+  ipcMain.handle('obsidian:image', (_e, noteAbsPath: string, ref: string) =>
+    typeof noteAbsPath === 'string' && typeof ref === 'string' ? index.image(noteAbsPath, ref) : null
+  )
 
   ipcMain.handle('obsidian:pickFolder', async () => {
     const w = win()

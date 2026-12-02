@@ -21,8 +21,8 @@ import { useStore } from '../store'
 import { listPages } from '../plugins/registry'
 import { THEMES, calVar } from '../lib/theme'
 import { fmt } from '../lib/dates'
-import { searchNotes } from '@shared/notes'
-import { openNote, useNotes } from '../lib/notes'
+import { linkOf, searchNotes } from '@shared/notes'
+import { previewNote, useNotes } from '../lib/notes'
 
 interface Cmd {
   id: string
@@ -137,7 +137,7 @@ export function CommandPalette(): React.JSX.Element {
       icon: BookOpen,
       run: () => {
         close()
-        void openNote(n)
+        previewNote(linkOf(n))
       }
     }))
     return [...commands.filter((c) => match(c.label)), ...events, ...todos, ...notes]

@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { BookOpen, Plus, Search, X } from 'lucide-react'
 import { addLink, linkOf, noteTypes, removeLink, resolveLink, searchNotes, type NoteEntry, type NoteLink } from '@shared/notes'
 import { anchorOf, useStore, type Anchor } from '../../store'
-import { useNotes, openNote } from '../../lib/notes'
+import { useNotes, openNote, previewNote } from '../../lib/notes'
 import { api } from '../../lib/api'
 import { Popover } from '../ui/Popover'
 
@@ -79,10 +79,15 @@ function NoteChip({
   const missing = ready && !entry
   const title = missing
     ? `Nicht gefunden: ${link.vault} / ${link.path}`
-    : `${link.vault} / ${target.path}${inherited ? ` · ${inherited}` : ''} – in Obsidian öffnen`
+    : `${link.vault} / ${target.path}${inherited ? ` · ${inherited}` : ''}
+Klick: Vorschau · Strg+Klick: in Obsidian öffnen`
   return (
     <span className={`note-chip ${inherited ? 'inherited' : ''} ${missing ? 'missing' : ''}`} title={title}>
-      <button type="button" className="note-chip-open" onClick={() => void openNote(target)}>
+      <button
+        type="button"
+        className="note-chip-open"
+        onClick={(e) => (e.ctrlKey || e.metaKey ? void openNote(target) : previewNote(target))}
+      >
         {entry?.type && <em>{entry.type}</em>}
         <span>{entry?.title ?? link.title}</span>
         {missing && <small>nicht gefunden</small>}

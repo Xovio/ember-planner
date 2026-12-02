@@ -18,6 +18,7 @@ import { ShortcutHelp } from './components/ShortcutHelp'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { AnnounceDialog } from './components/discord/AnnounceDialog'
 import { Companion } from './components/character/Companion'
+import { NotePreview } from './components/notes/NotePreview'
 import { useBackButton } from './lib/backButton'
 
 export function App(): React.JSX.Element {
@@ -94,6 +95,7 @@ export function App(): React.JSX.Element {
       {preview && <EventPreview key={preview.eventId + (preview.occurrenceStart ?? '')} />}
       {overlay?.kind === 'add' && <UniversalAdd initialKind={overlay.addKind} prefill={overlay.prefill} />}
       {overlay?.kind === 'palette' && <CommandPalette />}
+      <NotePreview />
       {overlay?.kind === 'help' && <ShortcutHelp />}
       {overlay?.kind === 'announce' && <AnnounceDialog eventId={overlay.eventId} />}
       <ConfirmDialog />

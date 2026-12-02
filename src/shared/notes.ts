@@ -51,6 +51,10 @@ export interface ObsidianApi {
   open(absPath: string): Promise<boolean>
   /** folder dialog for a vault Obsidian does not know */
   pickFolder(): Promise<string | null>
+  /** text of a note inside an indexed vault (null when outside, missing or too large) */
+  read(absPath: string): Promise<string | null>
+  /** an image the note embeds (relative path or bare file name), as a data URL */
+  image(noteAbsPath: string, ref: string): Promise<string | null>
 }
 
 /* ───────────── paths ───────────── */
