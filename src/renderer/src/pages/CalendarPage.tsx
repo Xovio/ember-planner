@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
 import { endOfWeek, isSameMonth, isSameYear, startOfWeek } from 'date-fns'
 import { ChevronLeft, ChevronRight, PanelRightOpen, Plus, Search, Undo2, Redo2 } from 'lucide-react'
 import type { CalendarViewKind } from '@shared/types'
@@ -12,6 +12,7 @@ import { AgendaList } from '../components/calendar/AgendaList'
 import { CategoriesSection, ListsSection, SmartViews } from '../components/todos/ListNav'
 import { RightPanel } from '../components/RightPanel'
 import { GoalBar } from '../components/goals/Goals'
+import { useSwipe } from '../lib/touch'
 
 const VIEWS: { id: CalendarViewKind; label: string; key: string }[] = [
   { id: 'day', label: 'Tag', key: 'D' },
@@ -28,6 +29,9 @@ export function CalendarPage(): React.JSX.Element {
   const step = useStore((s) => s.step)
   const goToday = useStore((s) => s.goToday)
   const openAdd = useStore((s) => s.openAdd)
+  // swiping sideways turns the page: day, week or month
+  const hostRef = useRef<HTMLDivElement>(null)
+  useSwipe(hostRef, useCallback((dir: -1 | 1) => step(dir), [step]))
   const openPalette = useStore((s) => s.openPalette)
   const showPanel = useStore((s) => s.data!.settings.showTodoPanel)
   const togglePanel = useStore((s) => s.togglePanel)
@@ -107,7 +111,7 @@ export function CalendarPage(): React.JSX.Element {
           )}
         </div>
 
-        <div className="view-host">
+        <div className="view-host" ref={hostRef}>
           {view === 'week' && <TimeGrid days={weekDays} />}
           {view === 'day' && <TimeGrid days={dayDays} />}
           {view === 'month' && <MonthGrid />}

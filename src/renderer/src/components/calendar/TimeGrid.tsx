@@ -12,11 +12,24 @@ import { localDate } from '@shared/todo'
 import { GOAL_MIME, TODO_MIME, goalDrag, todoDrag } from '../../lib/dnd'
 import { DEADLINE_MIME, DeadlineChip } from '../todos/TodoItem'
 import { eventMenu } from '../../lib/menus'
+import { LONG_PRESS_MS, TOUCH_SLOP_PX, haptic, touchGrab } from '../../lib/touch'
 import type { Todo } from '@shared/types'
 
 const HOUR_H = 52
 const SNAP = 15
 const HOURS = Array.from({ length: 24 }, (_, i) => i)
+/** while a finger drags near the top or bottom edge, the grid scrolls along */
+const EDGE_PX = 48
+const EDGE_STEP = 8
+
+/** a finger that is down but has not grabbed anything yet: moving scrolls, resting grabs, lifting taps */
+interface Press {
+  pointerId: number
+  x: number
+  y: number
+  timer: ReturnType<typeof setTimeout>
+  tap(): void
+}
 
 type Drag =
   | { kind: 'create'; dayIdx: number; startMin: number; curMin: number }
@@ -92,6 +105,10 @@ export function TimeGrid({ days }: { days: Date[] }): React.JSX.Element {
   const [drop, setDrop] = useState<{ dayIdx: number; startMin: number; dur: number; title: string } | null>(null)
   const [dayDrop, setDayDrop] = useState<number | null>(null)
   const now = useNow()
+  const press = useRef<Press | null>(null)
+  /** a finger holds something after a long press: the page must not scroll under it */
+  const [touchDrag, setTouchDrag] = useState(false)
+  const lastPoint = useRef<{ x: number; y: number } | null>(null)
 
   const rangeStart = days[0]
   const rangeEnd = addDays(days[days.length - 1], 1)
@@ -140,45 +157,144 @@ export function TimeGrid({ days }: { days: Date[] }): React.JSX.Element {
     return { dayIdx, min }
   }
 
+  const cancelPress = (): void => {
+    if (press.current) clearTimeout(press.current.timer)
+    press.current = null
+  }
+
+  /**
+   * Starts `grab` right away for mouse and pen. A finger first has to rest a moment, so that
+   * dragging it scrolls the grid; lifting it before that is a tap.
+   */
+  const begin = (e: React.PointerEvent, grab: () => void, tap: () => void): void => {
+    cancelPress()
+    const pointerId = e.pointerId
+    if (e.pointerType !== 'touch') {
+      colsRef.current!.setPointerCapture(pointerId)
+      return grab()
+    }
+    press.current = {
+      pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      tap,
+      timer: setTimeout(() => {
+        press.current = null
+        try {
+          colsRef.current?.setPointerCapture(pointerId)
+        } catch {
+          /* the finger is already gone */
+        }
+        touchGrab.active = true
+        setTouchDrag(true)
+        haptic()
+        grab()
+      }, LONG_PRESS_MS)
+    }
+  }
+
   const onGridDown = (e: React.PointerEvent): void => {
     if (e.button !== 0) return
     const { dayIdx, min } = pointToCell(e.clientX, e.clientY)
     const startMin = Math.floor(min / SNAP) * SNAP
-    colsRef.current!.setPointerCapture(e.pointerId)
-    setDrag({ kind: 'create', dayIdx, startMin, curMin: startMin + SNAP })
+    const create: Drag = { kind: 'create', dayIdx, startMin, curMin: startMin + SNAP }
+    begin(e, () => setDrag(create), () => finish(create))
   }
 
   const onEventDown = (e: React.PointerEvent, seg: Segment, resize = false): void => {
     if (e.button !== 0) return
     e.stopPropagation()
-    colsRef.current!.setPointerCapture(e.pointerId)
     const { dayIdx, min } = pointToCell(e.clientX, e.clientY)
     // the original (un-previewed) occurrence
     const occ = timed.find((o) => o.key === seg.occ.key) ?? seg.occ
     const el = (e.currentTarget as HTMLElement).closest('.event-block') as HTMLElement
+    const click: Drag = { kind: 'click', occ, el }
     // a placeholder can't be moved – a click makes it a real session
-    if (isPlaceholderId(occ.event.id)) return setDrag({ kind: 'click', occ, el })
-    if (resize) return setDrag({ kind: 'resize', occ, el, originMin: min, minDelta: 0 })
-    setDrag({ kind: 'move', occ, el, originDay: dayIdx, originMin: min, dayDelta: 0, minDelta: 0 })
+    const grabbed: Drag = isPlaceholderId(occ.event.id)
+      ? click
+      : resize
+        ? { kind: 'resize', occ, el, originMin: min, minDelta: 0 }
+        : { kind: 'move', occ, el, originDay: dayIdx, originMin: min, dayDelta: 0, minDelta: 0 }
+    begin(e, () => setDrag(grabbed), () => finish(click))
+  }
+
+  const dragTo = (x: number, y: number): void => {
+    const { dayIdx, min } = pointToCell(x, y)
+    setDrag((drag) => {
+      if (!drag || drag.kind === 'click') return drag
+      if (drag.kind === 'create') {
+        const cur = Math.ceil(min / SNAP) * SNAP
+        return { ...drag, curMin: cur <= drag.startMin ? Math.floor(min / SNAP) * SNAP : cur }
+      }
+      if (drag.kind === 'move') return { ...drag, dayDelta: dayIdx - drag.originDay, minDelta: snap(min - drag.originMin, SNAP) }
+      return { ...drag, minDelta: snap(min - drag.originMin, SNAP) }
+    })
   }
 
   const onMove = (e: React.PointerEvent): void => {
-    if (!drag || drag.kind === 'click') return
-    const { dayIdx, min } = pointToCell(e.clientX, e.clientY)
-    if (drag.kind === 'create') {
-      const cur = Math.ceil(min / SNAP) * SNAP
-      setDrag({ ...drag, curMin: cur <= drag.startMin ? Math.floor(min / SNAP) * SNAP : cur })
-    } else if (drag.kind === 'move') {
-      setDrag({ ...drag, dayDelta: dayIdx - drag.originDay, minDelta: snap(min - drag.originMin, SNAP) })
-    } else {
-      setDrag({ ...drag, minDelta: snap(min - drag.originMin, SNAP) })
+    const p = press.current
+    if (p && p.pointerId === e.pointerId) {
+      // moving before the long press is up: the finger wants to scroll or swipe
+      if (Math.hypot(e.clientX - p.x, e.clientY - p.y) > TOUCH_SLOP_PX) cancelPress()
+      return
     }
+    if (!drag || drag.kind === 'click') return
+    lastPoint.current = { x: e.clientX, y: e.clientY }
+    dragTo(e.clientX, e.clientY)
   }
 
-  const onUp = (): void => {
+  const endTouchDrag = (): void => {
+    setTouchDrag(false)
+    lastPoint.current = null
+  }
+
+  const onUp = (e: React.PointerEvent): void => {
+    const p = press.current
+    if (p && p.pointerId === e.pointerId) {
+      cancelPress()
+      return p.tap()
+    }
+    endTouchDrag()
     const d = drag
     setDrag(null)
-    if (!d) return
+    if (d) finish(d)
+  }
+
+  const onCancel = (): void => {
+    cancelPress()
+    endTouchDrag()
+    setDrag(null)
+  }
+
+  // a finger holding something: block scrolling, and scroll along at the edges
+  useEffect(() => {
+    if (!touchDrag) return
+    const cols = colsRef.current
+    const block = (e: TouchEvent): void => {
+      if (e.cancelable) e.preventDefault()
+    }
+    cols?.addEventListener('touchmove', block, { passive: false })
+    const tick = setInterval(() => {
+      const sc = scrollRef.current
+      const pt = lastPoint.current
+      if (!sc || !pt) return
+      const r = sc.getBoundingClientRect()
+      const dir = pt.y < r.top + EDGE_PX ? -1 : pt.y > r.bottom - EDGE_PX ? 1 : 0
+      if (!dir) return
+      const before = sc.scrollTop
+      sc.scrollTop += dir * EDGE_STEP
+      if (sc.scrollTop !== before) dragTo(pt.x, pt.y)
+    }, 16)
+    return () => {
+      cols?.removeEventListener('touchmove', block)
+      clearInterval(tick)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- dragTo only reads refs and the latest layout
+  }, [touchDrag])
+
+  useEffect(() => cancelPress, [])
+
+  const finish = (d: Drag): void => {
     if (d.kind === 'create') {
       const day = days[d.dayIdx]
       let s = Math.min(d.startMin, d.curMin)
@@ -364,7 +480,14 @@ export function TimeGrid({ days }: { days: Date[] }): React.JSX.Element {
             onPointerDown={onGridDown}
             onPointerMove={onMove}
             onPointerUp={onUp}
-            onPointerCancel={() => setDrag(null)}
+            onPointerCancel={onCancel}
+            onContextMenuCapture={(e) => {
+              // Android opens the context menu on a long press – here a long press grabs instead
+              if (touchDrag || press.current || (e.nativeEvent as PointerEvent).pointerType === 'touch') {
+                e.preventDefault()
+                e.stopPropagation()
+              }
+            }}
             onDragOver={onDragOver}
             onDragLeave={(e) => {
               if (!colsRef.current?.contains(e.relatedTarget as Node)) {
