@@ -268,3 +268,37 @@ export function inheritedLinks(own: NoteLink[] | undefined, ...from: (NoteLink[]
   for (const links of from) for (const l of links ?? []) if (!(own ?? []).some((o) => sameLink(o, l))) out = addLink(out, l)
   return out
 }
+
+/* ───────────── typing [[ in text fields ───────────── */
+
+/** an unfinished `[[…` right before the caret: where it starts and what was typed after it */
+export function wikiQueryAt(value: string, caret: number): { start: number; query: string } | null {
+  const m = /\[\[([^[\]\n|#]{0,80})$/.exec(value.slice(0, caret))
+  return m ? { start: m.index, query: m[1] } : null
+}
+
+/** replaces `[[query` (and an auto-typed `]]` right after the caret) with `insert` */
+export function insertAtWiki(value: string, start: number, caret: number, insert: string): { value: string; caret: number } {
+  const after = value.slice(caret).replace(/^\]\]/, '')
+  const before = value.slice(0, start)
+  return { value: before + insert + after, caret: before.length + insert.length }
+}
+
+/**
+ * Turns `[[Note]]`, `[[Note|Alias]]` and `[[Note#Heading]]` in a quick-add text into plain words
+ * and note links. Targets not found in the index stay as their plain name, without a link.
+ */
+export function extractWikiLinks(
+  text: string,
+  resolve: (target: string) => NoteEntry | null
+): { text: string; links: NoteLink[] } {
+  let links: NoteLink[] = []
+  const out = text.replace(/\[\[([^[\]\n]+)\]\]/g, (_m, inner: string) => {
+    const [ref, alias] = inner.split('|')
+    const target = ref.split('#')[0].trim()
+    const hit = target ? resolve(target) : null
+    if (hit) links = addLink(links, linkOf(hit))
+    return (alias?.trim() || hit?.title || target).trim()
+  })
+  return { text: out.replace(/[ \t]{2,}/g, ' ').trim(), links }
+}

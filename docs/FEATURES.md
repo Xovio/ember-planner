@@ -102,6 +102,7 @@ Die linke Leiste filtert die ToDo-Spalte: Ein Klick auf eine Liste oder Kategori
     Vorlage (`/session`)
   - ToDos: `bis Fr` (hart), `~Mi` (weich), `#kategorie`, `@liste`, `!`–`!!!`, `2h`,
     Wiederholung (`täglich`, `jede Woche`, `alle 2 Wochen`, `monatlich`, `jeden Mo`)
+  - beide: `[[` schlägt Obsidian-Notizen vor, `[[Mira]]` wird zum Wort „Mira“ plus Verknüpfung
 - **Befehlspalette** (`Strg+K`): Volltextsuche über Termine und ToDos, Navigation, Ansichten, Themes, Rückgängig
 - **Datumsauswahl** mit Texteingabe (`fr`, `3.12.`, `in 2 wochen`), Schnellwahl und Monatsraster
 - **Rückgängig/Wiederholen** für alle Datenänderungen (100 Schritte); Tippen wird zu einem Schritt zusammengefasst
@@ -309,6 +310,10 @@ Konzept und Entscheidungen: [DISCORD.md](DISCORD.md)
   gestrichelt („von Projekt / Liste“)
 - Jeder neue Termin aus einer Vorlage bekommt deren Notizen, z. B. die Kampagnen-Übersicht an jeder Session
 - **Befehlspalette** (`Strg+K`) findet auch Notizen und zeigt sie in der Vorschau
+- **`[[` beim Tippen:** In der Schnelleingabe, im Schnell-Termin, in Titeln und Notizen von Terminen und ToDos schlägt
+  `[[` passende Notizen vor (`↑`/`↓`, `↵` oder `Tab` übernimmt, `Esc` schließt nur die Liste). Die Notiz wird gleich
+  verknüpft. Im Titel steht danach nur der Name, in den Notizen `[[Name]]`, in der Schnelleingabe wird `[[Name]]` beim
+  Speichern zum Namen
 - Umbenannte oder verschobene Notizen werden über den Dateinamen wiedergefunden, fehlende als „nicht gefunden“ markiert.
   Der Index aktualisiert sich, sobald sich Dateien im Vault ändern (auch durch Remotely Save). Vorlagen-Ordner von
   Templates und Templater werden ausgelassen
