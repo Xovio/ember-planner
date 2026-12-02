@@ -112,7 +112,7 @@ export function TemplatesSection(): React.JSX.Element {
                   />
                 </div>
                 {api.obsidian && (
-                  <div className="tpl-fields" title="Jeder neue Termin aus dieser Vorlage bekommt diese Notizen">
+                  <div className="tpl-fields tpl-notes" title="Jeder neue Termin aus dieser Vorlage bekommt diese Notizen">
                     <BookOpen size={14} className="muted" />
                     <NoteLinksField bare links={t.noteLinks} onChange={(noteLinks) => set({ noteLinks: noteLinks.length ? noteLinks : undefined })} />
                   </div>
