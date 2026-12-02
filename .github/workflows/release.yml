@@ -34,16 +34,40 @@ jobs:
       - run: npm run typecheck
       - run: npm test
 
-      # Create the release up front as a draft: electron-builder uploads its files in parallel, and without an
-      # existing release each upload may create its own one (v0.2.0 ended up with two releases for one tag).
-      - name: Release-Entwurf anlegen
-        shell: bash
-        run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Ember Planner ${GITHUB_REF_NAME#v}" --generate-notes
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Build without publishing: electron-builder looks the draft up by tag, and when GitHub lags it does not find it
+      # and creates drafts of its own (v0.2.0 and v0.9.0 ended up with the files spread over several drafts).
+      - name: Installer bauen
+        run: npm run dist
 
-      - name: Installer bauen und hochladen
-        run: npm run release
+      # Everything below works on the release ID from the creation, never on a lookup by tag.
+      - name: Release-Entwurf anlegen und Dateien hochladen
+        shell: bash
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          files=("dist/Ember-Planner-Setup-$v.exe" "dist/Ember-Planner-Setup-$v.exe.blockmap" "dist/latest.yml")
+          for f in "${files[@]}"; do
+            [ -f "$f" ] || { echo "::error::$f fehlt nach dem Build"; exit 1; }
+          done
+          grep -q "^version: $v$" dist/latest.yml || { echo "::error::latest.yml gehört nicht zu $v"; exit 1; }
+
+          id=$(gh api --method POST "repos/$GITHUB_REPOSITORY/releases" \
+            -f tag_name="$GITHUB_REF_NAME" -f name="Ember Planner $v" \
+            -F draft=true -F generate_release_notes=true --jq .id)
+          echo "Entwurf $id"
+          echo "RELEASE_ID=$id" >> "$GITHUB_ENV"
+
+          for f in "${files[@]}"; do
+            name=$(basename "$f")
+            for try in 1 2 3; do
+              if gh api --method POST -H "Content-Type: application/octet-stream" \
+                "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$id/assets?name=$name" \
+                --input "$f" --jq '.name + " " + (.size|tostring)'; then
+                break
+              fi
+              [ "$try" -eq 3 ] && { echo "::error::Hochladen von $name fehlgeschlagen"; exit 1; }
+              sleep $((try * 15))
+            done
+          done
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -51,11 +75,11 @@ jobs:
       - name: Release veröffentlichen
         shell: bash
         run: |
-          n=$(gh release view "$GITHUB_REF_NAME" --json assets --jq '[.assets[].name | select(endswith(".exe") or endswith(".exe.blockmap") or . == "latest.yml")] | length')
+          n=$(gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets" --jq '[.[].name | select(endswith(".exe") or endswith(".exe.blockmap") or . == "latest.yml")] | length')
           if [ "$n" -ne 3 ]; then
             echo "::error::Erwartet: Installer, .blockmap und latest.yml – gefunden: $n Dateien. Der Entwurf bleibt unveröffentlicht."
             exit 1
           fi
-          gh release edit "$GITHUB_REF_NAME" --draft=false --latest
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" -F draft=false -f make_latest=true --jq '.html_url'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
