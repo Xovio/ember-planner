@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { addDays, addMinutes } from 'date-fns'
-import { BookMarked, CalendarPlus, CheckSquare, Clock, CornerDownLeft, Flag, Hourglass, List, MapPin, Repeat, Sparkles, Tag, Timer } from 'lucide-react'
+import { BookMarked, BookOpen, CalendarPlus, CheckSquare, Clock, CornerDownLeft, Flag, Hourglass, List, MapPin, Repeat, Sparkles, Tag, Timer } from 'lucide-react'
 import { CALENDAR_COLORS } from '@shared/types'
 import { parseLocalDate, recurrenceLabel } from '@shared/todo'
 import { uid, useStore, writableCalendars, type AddKind } from '../store'
@@ -9,6 +9,8 @@ import { fmt, fromLocal } from '../lib/dates'
 import { looksLikeEvent, parseEventInput, parseQuickAdd } from '../lib/quickAdd'
 import { templateKey } from '@shared/templates'
 import { PRIORITY_LABEL, deadlineLabel, formatEstimate } from '../lib/todos'
+import { addLink, extractWikiLinks } from '@shared/notes'
+import { useWikiResolver, useWikiSuggest } from './notes/WikiSuggest'
 
 /** One input for everything: with a clock time it becomes an event, otherwise a ToDo. */
 export function UniversalAdd({ initialKind, prefill }: { initialKind: AddKind; prefill?: string }): React.JSX.Element {
@@ -22,15 +24,20 @@ export function UniversalAdd({ initialKind, prefill }: { initialKind: AddKind; p
   const page = useStore((s) => s.page)
   const [text, setText] = useState(prefill ?? '')
   const [kind, setKind] = useState<AddKind>(initialKind)
+  const wiki = useWikiSuggest<HTMLInputElement>({ value: text, onChange: setText, insert: 'wiki' })
+  // "[[Mira]]" becomes the word "Mira" plus a link to that Obsidian note
+  const resolveNote = useWikiResolver()
+  const notes = useMemo(() => extractWikiLinks(text, resolveNote), [text, resolveNote])
+  const clean = notes.text
 
   const ev = useMemo(
-    () => parseEventInput(text, data.calendars, new Date(), data.templates),
-    [text, data.calendars, data.templates]
+    () => parseEventInput(clean, data.calendars, new Date(), data.templates),
+    [clean, data.calendars, data.templates]
   )
   // "/vorlage" starts from an event template: it fills in what the text leaves open
   const tpl = ev.templateId ? data.templates.find((t) => t.id === ev.templateId) : undefined
-  const resolved: 'event' | 'todo' = kind === 'auto' ? (tpl || looksLikeEvent(text) ? 'event' : 'todo') : kind
-  const td = useMemo(() => parseQuickAdd(text, data.categories, data.lists), [text, data.categories, data.lists])
+  const resolved: 'event' | 'todo' = kind === 'auto' ? (tpl || looksLikeEvent(clean) ? 'event' : 'todo') : kind
+  const td = useMemo(() => parseQuickAdd(clean, data.categories, data.lists), [clean, data.categories, data.lists])
   const firstVisible = data.calendars.find((c) => c.visible) ?? data.calendars[0]
   const tplCal = tpl && writableCalendars(data).some((c) => c.id === tpl.calendarId) ? tpl.calendarId : undefined
   const cal = data.calendars.find((c) => c.id === (ev.calendarId ?? tplCal ?? firstVisible.id))!
@@ -55,6 +62,7 @@ export function UniversalAdd({ initialKind, prefill }: { initialKind: AddKind; p
     if (resolved === 'event') {
       if (!evTitle) return
       const { start, end } = eventRange()
+      const noteLinks = notes.links.reduce(addLink, tpl?.noteLinks ?? [])
       createEvent({
         title: evTitle,
         calendarId: cal.id,
@@ -66,10 +74,10 @@ export function UniversalAdd({ initialKind, prefill }: { initialKind: AddKind; p
               reminders: [...tpl.reminders],
               ...(tpl.location ? { location: tpl.location } : {}),
               ...(tpl.notes ? { notes: tpl.notes } : {}),
-              ...(tpl.noteLinks?.length ? { noteLinks: [...tpl.noteLinks] } : {}),
               templateId: tpl.id
             }
-          : {})
+          : {}),
+        ...(noteLinks.length ? { noteLinks } : {})
       })
       if (page === 'plan') setCursor(start)
       pushToast({ kind: 'undo', title: `Termin „${evTitle}“ angelegt` })
@@ -88,7 +96,8 @@ export function UniversalAdd({ initialKind, prefill }: { initialKind: AddKind; p
         categoryId,
         estimateMin: td.estimateMin,
         recurrence: td.recurrence,
-        ...(td.listId ? { listId: td.listId } : {})
+        ...(td.listId ? { listId: td.listId } : {}),
+        ...(notes.links.length ? { noteLinks: notes.links } : {})
       })
       pushToast({ kind: 'undo', title: `ToDo „${td.title}“ angelegt` })
     }
@@ -105,6 +114,7 @@ export function UniversalAdd({ initialKind, prefill }: { initialKind: AddKind; p
         <div className="spot-input">
           {resolved === 'event' ? <CalendarPlus size={19} /> : <CheckSquare size={19} />}
           <input
+            ref={wiki.ref}
             autoFocus
             value={text}
             placeholder="„Zahnarzt Do 14 Uhr 1h“ oder „Karte zeichnen bis Fr #dnd“"
@@ -119,6 +129,7 @@ export function UniversalAdd({ initialKind, prefill }: { initialKind: AddKind; p
             }}
           />
           <kbd>↵</kbd>
+          {wiki.popup}
         </div>
         <div className="spot-kinds" role="radiogroup" aria-label="Art">
           {(['auto', 'event', 'todo'] as const).map((k) => (
@@ -149,6 +160,11 @@ export function UniversalAdd({ initialKind, prefill }: { initialKind: AddKind; p
               <>
                 <strong>{evTitle || <span className="muted">Titel fehlt</span>}</strong>
                 <div className="qa-chips">
+                  {notes.links.map((l) => (
+                    <span key={`${l.vault}/${l.path}`} className="qa-chip">
+                      <BookOpen size={12} /> {l.title}
+                    </span>
+                  ))}
                   {tpl && (
                     <span className="qa-chip">
                       <BookMarked size={12} /> Vorlage: {tpl.name}
@@ -172,6 +188,11 @@ export function UniversalAdd({ initialKind, prefill }: { initialKind: AddKind; p
               <>
                 <strong>{td.title || <span className="muted">Titel fehlt</span>}</strong>
                 <div className="qa-chips">
+                  {notes.links.map((l) => (
+                    <span key={`${l.vault}/${l.path}`} className="qa-chip">
+                      <BookOpen size={12} /> {l.title}
+                    </span>
+                  ))}
                   {td.hardDeadline && (
                     <span className="qa-chip">
                       <Flag size={12} /> hart: {deadlineLabel(td.hardDeadline)}

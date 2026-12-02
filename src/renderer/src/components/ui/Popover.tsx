@@ -59,6 +59,8 @@ export function Popover({
     }
     const onKey = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') {
+        // an open [[ note suggestion inside takes the Escape first
+        if (document.querySelector('.wiki-suggest')) return
         e.stopPropagation()
         onClose()
       }

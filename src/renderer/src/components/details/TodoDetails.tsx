@@ -13,8 +13,9 @@ import { TodoCheck } from '../todos/TodoItem'
 import { DatePicker } from '../ui/DatePicker'
 import { COOLDOWN_OPTIONS, cooldownLabel, formatLeft, lastCompletion, makeRepeatable } from '@shared/repeatable'
 import { useCooldown } from '../../lib/todos'
-import { inheritedLinks } from '@shared/notes'
+import { addLink, inheritedLinks, linkOf, type NoteEntry } from '@shared/notes'
 import { NoteLinksField } from '../notes/NoteLinks'
+import { useWikiSuggest } from '../notes/WikiSuggest'
 
 /** ToDo editor inside the right panel. Every change saves immediately and is undoable. */
 export function TodoDetails({ id }: { id: string }): React.JSX.Element {
@@ -33,6 +34,24 @@ export function TodoDetails({ id }: { id: string }): React.JSX.Element {
   const [copied, setCopied] = useState(false)
   const [planDate, setPlanDate] = useState(() => localDate(new Date()))
   const [planTime, setPlanTime] = useState(() => toLocalTime(roundUp(new Date())))
+
+  // typing [[ in the title or the notes links an Obsidian note
+  const linkNote = (n: NoteEntry): void => {
+    const cur = useStore.getState().data?.todos.find((t) => t.id === id)
+    if (cur) update(id, { noteLinks: addLink(cur.noteLinks, linkOf(n)) })
+  }
+  const titleWiki = useWikiSuggest<HTMLTextAreaElement>({
+    value: todo?.title ?? '',
+    onChange: (v) => update(id, { title: v }, 'title'),
+    insert: 'plain',
+    onPick: linkNote
+  })
+  const notesWiki = useWikiSuggest<HTMLTextAreaElement>({
+    value: todo?.notes ?? '',
+    onChange: (v) => update(id, { notes: v }, 'notes'),
+    insert: 'wiki',
+    onPick: linkNote
+  })
 
   if (!todo) return <p className="empty-mini">Dieses ToDo existiert nicht mehr.</p>
   const set = (patch: Partial<Todo>, coalesce?: string): void => update(todo.id, patch, coalesce)
@@ -68,6 +87,7 @@ export function TodoDetails({ id }: { id: string }): React.JSX.Element {
         <div className="todo-title-row">
           <TodoCheck todo={todo} size={22} />
           <textarea
+            ref={titleWiki.ref}
             className={`title-input todo-title-input ${todo.done ? 'is-done' : ''}`}
             value={todo.title}
             rows={1}
@@ -75,6 +95,7 @@ export function TodoDetails({ id }: { id: string }): React.JSX.Element {
             placeholder="Was ist zu tun?"
             onChange={(e) => set({ title: e.target.value.replace(/\n/g, ' ') }, 'title')}
           />
+          {titleWiki.popup}
         </div>
 
         <div className="field">
@@ -247,7 +268,15 @@ export function TodoDetails({ id }: { id: string }): React.JSX.Element {
 
         <div className="field">
           <AlignLeft size={16} className="field-icon" />
-          <textarea className="input textarea" placeholder="Notizen" rows={4} value={todo.notes ?? ''} onChange={(e) => set({ notes: e.target.value }, 'notes')} />
+          <textarea
+            ref={notesWiki.ref}
+            className="input textarea"
+            placeholder="Notizen · [[ verknüpft eine Obsidian-Notiz"
+            rows={4}
+            value={todo.notes ?? ''}
+            onChange={(e) => set({ notes: e.target.value }, 'notes')}
+          />
+          {notesWiki.popup}
         </div>
 
         <NoteLinksField

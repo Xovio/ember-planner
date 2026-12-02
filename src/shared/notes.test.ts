@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   absolutePath,
   addLink,
+  extractWikiLinks,
+  insertAtWiki,
   inheritedLinks,
   isInside,
   mergeVaults,
@@ -15,6 +17,7 @@ import {
   searchNotes,
   titleOf,
   vaultNameOf,
+  wikiQueryAt,
   type NoteEntry
 } from './notes'
 
@@ -143,5 +146,29 @@ describe('links', () => {
   it('inherits project links that are not linked directly', () => {
     const city = { vault: 'Two Realities', path: 'Städte/Miramar.md', title: 'Miramar' }
     expect(inheritedLinks([mira], [mira, city], [city])).toEqual([city])
+  })
+})
+
+describe('typing [[', () => {
+  it('finds an open [[ before the caret only', () => {
+    expect(wikiQueryAt('Prep für [[Mir', 14)).toEqual({ start: 9, query: 'Mir' })
+    expect(wikiQueryAt('[[', 2)).toEqual({ start: 0, query: '' })
+    expect(wikiQueryAt('[[Mira]] und', 12)).toBeNull()
+    expect(wikiQueryAt('[[Mira|x', 8)).toBeNull()
+  })
+
+  it('replaces the query and a closing ]] typed by the editor', () => {
+    expect(insertAtWiki('Prep [[Mi]] morgen', 5, 9, '[[Mira]]')).toEqual({ value: 'Prep [[Mira]] morgen', caret: 13 })
+    expect(insertAtWiki('Prep [[Mi', 5, 9, 'Mira')).toEqual({ value: 'Prep Mira', caret: 9 })
+  })
+
+  it('turns wikilinks in quick-add text into words and links', () => {
+    const mira = note('Two Realities/NPCs/Mira.md')
+    const res = extractWikiLinks('Gespräch mit [[mira]] und [[Mira|der Schmiedin]] über [[Unbekannt]] bis Fr', (t) =>
+      t.toLowerCase() === 'mira' ? mira : null
+    )
+    expect(res.text).toBe('Gespräch mit Mira und der Schmiedin über Unbekannt bis Fr')
+    expect(res.links).toEqual([{ vault: 'Two Realities', path: mira.path, title: 'Mira' }])
+    expect(extractWikiLinks('ohne', () => null)).toEqual({ text: 'ohne', links: [] })
   })
 })

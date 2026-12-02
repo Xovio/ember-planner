@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { addDays, addMinutes } from 'date-fns'
 import { BookMarked, Clock, Maximize2, Megaphone } from 'lucide-react'
 import { isCalendarLocked } from '@shared/google'
@@ -8,6 +8,8 @@ import { calVar } from '../../lib/theme'
 import { fmt, fromLocal, toLocalDate, toLocalTime } from '../../lib/dates'
 import { Popover } from '../ui/Popover'
 import { api } from '../../lib/api'
+import { addLink, extractWikiLinks } from '@shared/notes'
+import { useWikiResolver, useWikiSuggest } from '../notes/WikiSuggest'
 
 /** Small "new event" popover at the clicked slot (title, time, calendar). */
 export function QuickCreate(): React.JSX.Element | null {
@@ -31,6 +33,10 @@ export function QuickCreate(): React.JSX.Element | null {
   )
   const [tpl, setTpl] = useState<EventTemplate | null>(finishing ?? null)
   const [announce, setAnnounce] = useState(!!finishing?.discord && !!api.discord)
+  const wiki = useWikiSuggest<HTMLInputElement>({ value: title, onChange: setTitle, insert: 'wiki' })
+  // "[[Mira]]" becomes the word "Mira" plus a link to that Obsidian note
+  const resolveNote = useWikiResolver()
+  const notes = useMemo(() => extractWikiLinks(title, resolveNote), [title, resolveNote])
   if (!qc) return null
 
   /** a template fills title, calendar and length; place, notes and reminders follow on save */
@@ -60,13 +66,21 @@ export function QuickCreate(): React.JSX.Element | null {
       ? {
           reminders: [...tpl.reminders],
           ...(tpl.location ? { location: tpl.location } : {}),
-          ...(tpl.notes ? { notes: tpl.notes } : {}),
-          ...(tpl.noteLinks?.length ? { noteLinks: [...tpl.noteLinks] } : {})
+          ...(tpl.notes ? { notes: tpl.notes } : {})
         }
       : {}
-    if (finishing && !title.trim()) return
+    if (finishing && !notes.text) return
+    const noteLinks = notes.links.reduce(addLink, tpl?.noteLinks ?? [])
     const id = createEvent(
-      { title: title.trim(), calendarId, allDay: qc.allDay, ...range(), ...extra, ...(tpl ? { templateId: tpl.id } : {}) },
+      {
+        title: notes.text,
+        calendarId,
+        allDay: qc.allDay,
+        ...range(),
+        ...extra,
+        ...(noteLinks.length ? { noteLinks } : {}),
+        ...(tpl ? { templateId: tpl.id } : {})
+      },
       { select: more && !(finishing && announce) }
     )
     if (id && finishing && announce) openAnnounce(id)
@@ -84,6 +98,7 @@ export function QuickCreate(): React.JSX.Element | null {
         style={{ '--c': calVar(calendars.find((c) => c.id === calendarId)?.color ?? 'red') } as React.CSSProperties}
       >
         <input
+          ref={wiki.ref}
           autoFocus
           className="qc-title"
           placeholder={finishing ? `Titel der ${finishing.name}` : 'Titel hinzufügen'}
@@ -94,6 +109,7 @@ export function QuickCreate(): React.JSX.Element | null {
             if (e.key === 'Enter') save(e.ctrlKey || e.shiftKey)
           }}
         />
+        {wiki.popup}
         <div className="qc-when">
           <Clock size={14} />
           <span>{fmt(start, 'EEE, d. MMM')}</span>

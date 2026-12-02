@@ -21,6 +21,8 @@ import { isFirstOccurrence } from '@shared/series'
 import { isCalendarLocked } from '@shared/google'
 import { isEventLocked, useStore } from '../../store'
 import { NoteLinksField } from '../notes/NoteLinks'
+import { useWikiSuggest } from '../notes/WikiSuggest'
+import { addLink, linkOf, type NoteEntry } from '@shared/notes'
 import { calVar } from '../../lib/theme'
 import {
   REMINDER_PRESETS,
@@ -146,6 +148,24 @@ export function EventDetails({ id, occurrenceStart }: { id: string; occurrenceSt
     if (ev) setF(fieldsOf(ev))
   }, [ev?.start, ev?.end, ev?.allDay]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // typing [[ in the title or the notes links an Obsidian note
+  const linkNote = (n: NoteEntry): void => {
+    const cur = useStore.getState().data?.events.find((e) => e.id === id)
+    if (cur) update(id, { noteLinks: addLink(cur.noteLinks, linkOf(n)) })
+  }
+  const titleWiki = useWikiSuggest<HTMLTextAreaElement>({
+    value: ev?.title ?? '',
+    onChange: (v) => update(id, { title: v }, 'title'),
+    insert: 'plain',
+    onPick: linkNote
+  })
+  const notesWiki = useWikiSuggest<HTMLTextAreaElement>({
+    value: ev?.notes ?? '',
+    onChange: (v) => update(id, { notes: v }, 'notes'),
+    insert: 'wiki',
+    onPick: linkNote
+  })
+
   if (!ev || !f) return <p className="empty-mini">Dieser Termin existiert nicht mehr.</p>
 
   const set = (patch: Partial<CalendarEvent>, coalesce?: string): void => update(ev.id, patch, coalesce)
@@ -266,6 +286,7 @@ export function EventDetails({ id, occurrenceStart }: { id: string; occurrenceSt
 
       <fieldset className="details-body" disabled={isLocked}>
         <textarea
+          ref={titleWiki.ref}
           className="title-input details-title"
           placeholder="Titel hinzufügen"
           rows={1}
@@ -273,6 +294,7 @@ export function EventDetails({ id, occurrenceStart }: { id: string; occurrenceSt
           autoFocus={!ev.title}
           onChange={(e) => set({ title: e.target.value.replace(/\n/g, ' ') }, 'title')}
         />
+        {titleWiki.popup}
 
         <DiscordInfo ev={ev} occurrenceStart={occurrenceStart} />
 
@@ -528,12 +550,14 @@ export function EventDetails({ id, occurrenceStart }: { id: string; occurrenceSt
         <div className="field">
           <AlignLeft size={16} className="field-icon" />
           <textarea
+            ref={notesWiki.ref}
             className="input textarea"
-            placeholder="Notizen"
+            placeholder="Notizen · [[ verknüpft eine Obsidian-Notiz"
             rows={5}
             value={ev.notes ?? ''}
             onChange={(e) => set({ notes: e.target.value }, 'notes')}
           />
+          {notesWiki.popup}
         </div>
 
         <NoteLinksField links={ev.noteLinks} onChange={(noteLinks) => set({ noteLinks })} />

@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
-import { ClipboardList, CornerDownLeft, Flag, Hourglass, Plus, Repeat, Tag, Timer, List } from 'lucide-react'
+import { BookOpen, ClipboardList, CornerDownLeft, Flag, Hourglass, Plus, Repeat, Tag, Timer, List } from 'lucide-react'
+import { extractWikiLinks } from '@shared/notes'
+import { useWikiResolver, useWikiSuggest } from '../notes/WikiSuggest'
 import { CALENDAR_COLORS, type Todo } from '@shared/types'
 import { uid, useStore } from '../../store'
 import { parseQuickAdd, splitTemplate } from '../../lib/quickAdd'
@@ -13,9 +15,13 @@ export function QuickAdd({ compact, autoFocus }: { compact?: boolean; autoFocus?
   const upsertCategory = useStore((s) => s.upsertCategory)
   const [text, setText] = useState('')
   const [focused, setFocused] = useState(false)
+  const wiki = useWikiSuggest<HTMLInputElement>({ value: text, onChange: setText, insert: 'wiki' })
+  // "[[Mira]]" becomes the word "Mira" plus a link to that Obsidian note
+  const resolveNote = useWikiResolver()
+  const notes = useMemo(() => extractWikiLinks(text, resolveNote), [text, resolveNote])
 
   // "/putzen bis Freitag": a ToDo template, the rest of the text adjusts it
-  const { template, rest } = useMemo(() => splitTemplate(text, data.todoTemplates), [text, data.todoTemplates])
+  const { template, rest } = useMemo(() => splitTemplate(notes.text, data.todoTemplates), [notes.text, data.todoTemplates])
   const parsed = useMemo(() => parseQuickAdd(rest, data.categories, data.lists), [rest, data.categories, data.lists])
   const list = parsed.listId ? data.lists.find((l) => l.id === parsed.listId) : undefined
   const cat = parsed.categoryId ? data.categories.find((c) => c.id === parsed.categoryId) : undefined
@@ -30,6 +36,7 @@ export function QuickAdd({ compact, autoFocus }: { compact?: boolean; autoFocus?
       if (parsed.categoryId) o.categoryId = parsed.categoryId
       if (parsed.listId) o.listId = parsed.listId
       if (parsed.estimateMin) o.estimateMin = parsed.estimateMin
+      if (notes.links.length) o.noteLinks = notes.links
       applyTemplate(template.id, o)
       setText('')
       return
@@ -51,14 +58,16 @@ export function QuickAdd({ compact, autoFocus }: { compact?: boolean; autoFocus?
       priority: parsed.priority,
       categoryId,
       estimateMin: parsed.estimateMin,
-        recurrence: parsed.recurrence,
-      ...(parsed.listId ? { listId: parsed.listId } : {})
+      recurrence: parsed.recurrence,
+      ...(parsed.listId ? { listId: parsed.listId } : {}),
+      ...(notes.links.length ? { noteLinks: notes.links } : {})
     })
     setText('')
   }
 
   const hasTokens =
     template ||
+    notes.links.length ||
     parsed.hardDeadline || parsed.softDeadline || parsed.priority || cat || parsed.newCategory || list || parsed.estimateMin || parsed.recurrence
 
   return (
@@ -66,6 +75,7 @@ export function QuickAdd({ compact, autoFocus }: { compact?: boolean; autoFocus?
       <div className="quickadd-row">
         <Plus size={compact ? 15 : 17} className="quickadd-plus" />
         <input
+          ref={wiki.ref}
           autoFocus={autoFocus}
           value={text}
           placeholder={compact ? 'ToDo hinzufügen …' : 'Neues ToDo, z. B. „Karte zeichnen bis Freitag ~Mittwoch #dnd !! 2h“'}
@@ -80,6 +90,7 @@ export function QuickAdd({ compact, autoFocus }: { compact?: boolean; autoFocus?
             }
           }}
         />
+        {wiki.popup}
         {text && !compact && (
           <span className="quickadd-enter">
             <CornerDownLeft size={13} />
@@ -94,6 +105,11 @@ export function QuickAdd({ compact, autoFocus }: { compact?: boolean; autoFocus?
               {template.subtasks.length > 0 && ` · ${template.subtasks.length} Punkte`}
             </span>
           )}
+          {notes.links.map((l) => (
+            <span key={`${l.vault}/${l.path}`} className="qa-chip">
+              <BookOpen size={12} /> {l.title}
+            </span>
+          ))}
           {parsed.hardDeadline && (
             <span className="qa-chip">
               <Flag size={12} /> hart: {deadlineLabel(parsed.hardDeadline)}
