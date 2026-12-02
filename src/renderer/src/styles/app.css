@@ -2019,6 +2019,44 @@ input[type='time'].input {
   letter-spacing: -0.01em;
   margin-bottom: 18px;
 }
+.settings-tabs {
+  position: sticky;
+  /* flush with the top edge: sticky offsets count from inside the page padding */
+  top: -28px;
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+  margin: 0 -8px 22px;
+  padding: 6px 8px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.settings-tabs::-webkit-scrollbar {
+  display: none;
+}
+.settings-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm, 8px);
+  color: var(--text-2);
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.settings-tabs button:hover {
+  background: var(--surface-2);
+  color: var(--text-1);
+}
+.settings-tabs button.on {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
 .settings-section {
   margin-bottom: 28px;
 }
@@ -4212,6 +4250,27 @@ input[type='time'].input {
   }
   .settings-page h1 {
     font-size: 22px;
+  }
+  .settings-tabs {
+    top: -20px;
+    gap: 2px;
+    margin: 0 -16px 18px;
+    padding: 4px 8px;
+  }
+  .settings-tabs button {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    height: 48px;
+    padding: 0 4px;
+    font-size: 11px;
+  }
+  .settings-tabs button span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .settings-row {
     flex-wrap: wrap;

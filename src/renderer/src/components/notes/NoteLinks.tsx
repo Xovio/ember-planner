@@ -115,7 +115,7 @@ export function NotePicker({
 }): React.JSX.Element {
   const entries = useNotes((s) => s.entries)
   const status = useNotes((s) => s.status)
-  const setPage = useStore((s) => s.setPage)
+  const openSettings = useStore((s) => s.openSettings)
   const [q, setQ] = useState('')
   const [type, setType] = useState<string | undefined>()
   const [idx, setIdx] = useState(0)
@@ -138,8 +138,7 @@ export function NotePicker({
             className="btn btn-outline sm"
             onClick={() => {
               onClose()
-              setPage('settings')
-              setTimeout(() => document.getElementById('settings-obsidian')?.scrollIntoView({ block: 'start' }), 50)
+              openSettings('connect', 'settings-obsidian')
             }}
           >
             Vaults in den Optionen wählen

@@ -54,6 +54,8 @@ export type CorePage = 'plan' | 'todos' | 'overview' | 'ideas' | 'settings'
 /** a registered page id (see plugins/registry); core ids are listed for autocompletion */
 export type Page = CorePage | (string & {})
 export type RightTab = 'todos' | 'today' | 'details'
+/** tabs of the Optionen page */
+export type SettingsTab = 'look' | 'calendar' | 'connect' | 'system'
 
 export type Selection =
   | { kind: 'event'; id: string; occurrenceStart?: string }
@@ -138,6 +140,7 @@ interface MutateOpts {
 interface State {
   data: AppData | null
   page: Page
+  settingsTab: SettingsTab
   view: CalendarViewKind
   cursor: Date
   rightTab: RightTab
@@ -166,6 +169,9 @@ interface State {
   /** change from the main process (e.g. Google sync) – not an undo step */
   applyRemote(change: RemoteChange): void
   setPage(p: Page): void
+  /** opens Optionen on a tab, optionally scrolled to a section (element id) */
+  openSettings(tab: SettingsTab, sectionId?: string): void
+  setSettingsTab(tab: SettingsTab): void
   setView(v: CalendarViewKind): void
   setCursor(d: Date): void
   step(dir: -1 | 1): void
@@ -422,6 +428,7 @@ export const useStore = create<State>((set, get) => {
   return {
     data: null,
     page: 'plan',
+    settingsTab: 'look',
     view: 'week',
     cursor: startOfDay(new Date()),
     rightTab: 'todos',
@@ -466,6 +473,11 @@ export const useStore = create<State>((set, get) => {
 
     /* ── navigation ── */
     setPage: (page) => set({ page, quickCreate: null, preview: null, picked: [] }),
+    openSettings(settingsTab, sectionId) {
+      set({ page: 'settings', settingsTab, quickCreate: null, preview: null, picked: [] })
+      if (sectionId) setTimeout(() => document.getElementById(sectionId)?.scrollIntoView({ block: 'start' }), 50)
+    },
+    setSettingsTab: (settingsTab) => set({ settingsTab }),
     setView: (view) => set({ view, page: 'plan', quickCreate: null, preview: null }),
     setCursor: (d) => set({ cursor: startOfDay(d) }),
     step(dir) {
@@ -1585,6 +1597,8 @@ function applyDemoParams(): void {
   const st = useStore.getState()
   const page = p.get('page') as Page | null
   if (page) st.setPage(page)
+  const stab = p.get('stab') as SettingsTab | null
+  if (stab) useStore.setState({ settingsTab: stab })
   const view = p.get('view') as CalendarViewKind | null
   if (view) useStore.setState({ view })
   const theme = p.get('theme')

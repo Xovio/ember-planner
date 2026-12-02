@@ -13,7 +13,7 @@ export function CalendarList(): React.JSX.Element {
   const showHolidays = useStore((s) => s.data!.settings.showHolidays)
   const region = useStore((s) => s.data!.settings.holidayRegion)
   const updateSettings = useStore((s) => s.updateSettings)
-  const setPage = useStore((s) => s.setPage)
+  const openSettings = useStore((s) => s.openSettings)
   const toggleHolidays = (): void => updateSettings({ showHolidays: !showHolidays })
   const [editing, setEditing] = useState<CalendarInfo | null>(null)
   const local = calendars.filter((c) => !c.external)
@@ -84,7 +84,7 @@ export function CalendarList(): React.JSX.Element {
         </span>
         <button
           className="icon-btn sm ghost-hover"
-          onClick={() => setPage('settings')}
+          onClick={() => openSettings('calendar')}
           aria-label="Bundesland wählen"
           title="Bundesland wählen"
         >

@@ -10,7 +10,7 @@ export function UpdateSection({ switchControl }: { switchControl: React.ReactNod
 
   if (!updates) {
     return (
-      <section className="settings-section">
+      <section className="settings-section" id="settings-updates">
         <h2>Updates</h2>
         <p className="settings-note">Nur in der Desktop-App verfügbar.</p>
       </section>
@@ -22,7 +22,7 @@ export function UpdateSection({ switchControl }: { switchControl: React.ReactNod
   const unsupported = status?.state === 'unsupported'
 
   return (
-    <section className="settings-section">
+    <section className="settings-section" id="settings-updates">
       <h2>Updates</h2>
       <div className="settings-row">
         <div className="settings-label">
@@ -60,13 +60,13 @@ export function UpdateSection({ switchControl }: { switchControl: React.ReactNod
 /** small pill in the title bar once an update is downloaded */
 export function UpdateReadyPill(): React.JSX.Element | null {
   const info = useUpdateInfo()
-  const setPage = useStore((s) => s.setPage)
+  const openSettings = useStore((s) => s.openSettings)
   if (info?.status.state !== 'ready') return null
   return (
     <button
       className="update-pill"
       title={`Version ${info.status.version} installieren – zu den Optionen`}
-      onClick={() => setPage('settings')}
+      onClick={() => openSettings('system', 'settings-updates')}
     >
       <RotateCw size={12} /> Update bereit
     </button>
