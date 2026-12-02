@@ -1,4 +1,5 @@
 import { app, dialog, ipcMain, shell, type BrowserWindow } from 'electron'
+import { execFile } from 'child_process'
 import { watch, type FSWatcher } from 'fs'
 import { open, readdir, readFile, stat } from 'fs/promises'
 import { join, relative } from 'path'
@@ -17,6 +18,17 @@ import {
 const HEAD_BYTES = 4096
 const SKIP_DIRS = new Set(['.obsidian', '.trash', '.git', 'node_modules'])
 const DEBOUNCE_MS = 800
+const COLD_START_MS = 3500
+
+/** whether Obsidian is open right now; null when that cannot be told (not Windows, tasklist failed) */
+function obsidianRunning(): Promise<boolean | null> {
+  if (process.platform !== 'win32') return Promise.resolve(null)
+  return new Promise((resolve) => {
+    execFile('tasklist', ['/FI', 'IMAGENAME eq Obsidian.exe', '/NH'], { windowsHide: true, timeout: 3000 }, (err, out) =>
+      resolve(err ? null : /obsidian\.exe/i.test(out))
+    )
+  })
+}
 
 async function readHead(file: string): Promise<string> {
   const fh = await open(file, 'r')
@@ -186,7 +198,11 @@ export function registerObsidianIpc(win: () => BrowserWindow | null): () => void
 
   ipcMain.handle('obsidian:open', async (_e, absPath: string): Promise<boolean> => {
     if (typeof absPath !== 'string' || !index.allows(absPath)) return false
-    await shell.openExternal(obsidianUri(absPath))
+    const uri = obsidianUri(absPath)
+    const wasRunning = await obsidianRunning()
+    await shell.openExternal(uri)
+    // a cold start restores the last workspace and drops the requested note; ask once more when it is up
+    if (wasRunning === false) setTimeout(() => void shell.openExternal(uri).catch(() => {}), COLD_START_MS)
     return true
   })
 
