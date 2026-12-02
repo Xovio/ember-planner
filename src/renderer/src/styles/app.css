@@ -809,6 +809,7 @@ input[type='time'].input {
   flex: 1;
   min-height: 0;
   overflow-y: scroll;
+  overscroll-behavior: contain;
   overflow-x: hidden;
 }
 .tg-body {
@@ -829,7 +830,10 @@ input[type='time'].input {
 .tg-cols {
   display: grid;
   position: relative;
-  touch-action: none;
+  /* a finger scrolls up and down; sideways it swipes, and a long press grabs (TimeGrid) */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 .tg-col {
   position: relative;
