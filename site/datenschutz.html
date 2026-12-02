@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Datenschutzerklärung – Ember Planner</title>
+  <link rel="icon" href="logo.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<main>
+  <header>
+    <a href="index.html"><img src="logo.png" alt="Ember Planner Logo" width="64" height="64" /></a>
+    <div>
+      <h1>Datenschutzerklärung</h1>
+      <p class="lead">Ember Planner · Stand: 2. Dezember 2026</p>
+    </div>
+  </header>
+
+  <div class="box">
+    <strong>Kurz gesagt:</strong> Ember Planner hat keinen eigenen Server. Deine Daten liegen auf deinem Gerät und, wenn
+    du es einschaltest, in deinem eigenen Google-Konto. Der Entwickler bekommt keine deiner Daten zu sehen, es gibt
+    keine Werbung, kein Tracking und keine Analyse.
+  </div>
+
+  <h2>1. Verantwortlich</h2>
+  <p>
+    Xovio (Entwickler von Ember Planner)<br />
+    E-Mail: <a href="mailto:jonastraxel@gmail.com">jonastraxel@gmail.com</a><br />
+    Projekt: <a href="https://github.com/Xovio/ember-planner">github.com/Xovio/ember-planner</a>
+  </p>
+
+  <h2>2. Daten auf deinem Gerät</h2>
+  <p>
+    Termine, ToDos, Listen, Projekte, Notizen, Punkte, die Spielfigur und alle Einstellungen speichert die App lokal auf
+    deinem Gerät (unter Windows im Benutzerordner der App). Dazu kommen tägliche Sicherungen am selben Ort. Diese Daten
+    verlassen dein Gerät nur über die Anbindungen, die du selbst einschaltest (Abschnitte 3 bis 5).
+  </p>
+
+  <h2>3. Google-Nutzerdaten</h2>
+  <p>
+    Die Anbindung an Google ist freiwillig. Erst wenn du dich in der App mit deinem Google-Konto anmeldest und den
+    Zugriff erlaubst, greift Ember Planner auf folgende Daten zu:
+  </p>
+
+  <h3>Welche Daten die App abruft</h3>
+  <ul>
+    <li>
+      <strong>Liste deiner Kalender</strong> (Bereich <code>calendar.calendarlist.readonly</code>): Name, Farbe und
+      Kennung deiner Google-Kalender, damit du auswählen kannst, welche abgeglichen werden.
+    </li>
+    <li>
+      <strong>Termine der ausgewählten Kalender</strong> (Bereich <code>calendar.events</code>): Titel, Zeit, Ort,
+      Beschreibung, Wiederholung und Erinnerungen. Die App liest diese Termine und schreibt Änderungen, die du in der App
+      machst, zurück (neue, geänderte und gelöschte Termine).
+    </li>
+    <li>
+      <strong>App-Ordner in Google Drive</strong> (Bereich <code>drive.appdata</code>, nur beim Geräte-Sync): ein
+      versteckter Ordner, den nur Ember Planner sehen kann. Dort legt die App ihre eigenen Sync-Daten ab (ToDos,
+      Projekte, Punkte, Charakter, eigene Kalender), auf Wunsch mit deiner Passphrase verschlüsselt. Auf andere Dateien
+      in deinem Drive hat die App keinen Zugriff.
+    </li>
+  </ul>
+
+  <h3>Wofür die Daten verwendet werden</h3>
+  <p>
+    Ausschließlich, um dir deine Termine und Daten in der App anzuzeigen und sie zwischen deinen eigenen Geräten und
+    deinem Google-Konto abzugleichen. Die Daten werden nicht für Werbung, Profilbildung oder zum Trainieren von
+    KI-Modellen genutzt und nicht verkauft.
+  </p>
+
+  <h3>Wie die Daten gespeichert werden</h3>
+  <p>
+    Abgerufene Termine und Sync-Daten liegen lokal auf deinem Gerät. Die Anmeldeschlüssel (Tokens) für Google speichert
+    die App ebenfalls nur lokal, unter Windows verschlüsselt über die Windows-Datenschutz-API. Eine Kopie auf einem
+    Server des Entwicklers gibt es nicht.
+  </p>
+
+  <h3>Weitergabe</h3>
+  <p>
+    Google-Nutzerdaten werden an niemanden weitergegeben. Sie fließen nur direkt zwischen deinem Gerät und Google.
+    Der Entwickler hat keinen Zugriff darauf.
+  </p>
+
+  <h3>Löschen und Widerrufen</h3>
+  <ul>
+    <li>In der App unter <em>Optionen → Google Kalender → Verbindung trennen</em> löschst du die gespeicherten Tokens.</li>
+    <li>Den Zugriff kannst du jederzeit unter <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a> entziehen.</li>
+    <li>Die Sync-Daten im App-Ordner löscht Google, wenn du dort den Zugriff der App entfernst und die versteckten App-Daten in den Drive-Einstellungen löschst.</li>
+    <li>Lokale Daten entfernst du, indem du die App deinstallierst und ihren Datenordner löschst.</li>
+  </ul>
+
+  <h3>Google API Services User Data Policy</h3>
+  <p>
+    Die Nutzung und Übertragung von Informationen, die Ember Planner von Google-APIs erhält, hält sich an die
+    <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>,
+    einschließlich der Anforderungen zur eingeschränkten Nutzung (Limited Use).
+  </p>
+  <p class="muted" lang="en">
+    Ember Planner's use and transfer to any other app of information received from Google APIs will adhere to the
+    <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>,
+    including the Limited Use requirements.
+  </p>
+
+  <h2>4. Discord (optional)</h2>
+  <p>
+    Wenn du einen eigenen Discord-Bot verbindest, ruft die App über die Discord-Schnittstelle die Events deiner Server ab
+    und legt auf deinen Wunsch Termine als Server-Event an. Der Bot-Token wird nur lokal gespeichert. Es gelten die
+    <a href="https://discord.com/privacy">Datenschutzbestimmungen von Discord</a>.
+  </p>
+
+  <h2>5. Updates</h2>
+  <p>
+    Die Windows-Version fragt bei GitHub nach, ob es eine neue Version gibt, und lädt sie von dort. Dabei sieht GitHub
+    wie bei jedem Seitenaufruf deine IP-Adresse. Es gelten die
+    <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzbestimmungen von GitHub</a>.
+    Diese Website liegt ebenfalls bei GitHub Pages; der Entwickler wertet keine Zugriffe aus.
+  </p>
+
+  <h2>6. Obsidian</h2>
+  <p>
+    Wählst du Obsidian-Vaults aus, liest die App die Notizen darin direkt von deinem Gerät, nur lesend. Nichts davon wird
+    übertragen.
+  </p>
+
+  <h2>7. Deine Rechte</h2>
+  <p>
+    Nach der DSGVO hast du das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung,
+    Datenübertragbarkeit und Widerspruch sowie das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren.
+    Da der Entwickler keine deiner Daten speichert, kannst du die meisten dieser Rechte direkt in der App und in deinem
+    Google-Konto ausüben. Bei Fragen schreib an die oben genannte Adresse.
+  </p>
+
+  <h2>8. Änderungen</h2>
+  <p>
+    Ändert sich, wie die App mit Daten umgeht, wird diese Seite angepasst. Das Datum oben zeigt den aktuellen Stand.
+  </p>
+
+  <footer>
+    <a href="index.html">Startseite</a>
+    <a href="nutzungsbedingungen.html">Nutzungsbedingungen</a>
+    <p>© 2026 Xovio</p>
+  </footer>
+</main>
+</body>
+</html>
