@@ -301,10 +301,14 @@ Konzept und Entscheidungen: [DISCORD.md](DISCORD.md)
 - **Notizen verknüpfen** an Terminen, ToDos, Listen und Projekten sowie Termin-Vorlagen: „+ Notiz“ öffnet eine
   Schnellsuche über Titel, Aliase, Ordner und Tags, filterbar nach dem `Type` aus dem Frontmatter. `↵` verknüpft,
   das Fenster bleibt für weitere Notizen offen
-- Ein Klick auf eine Notiz öffnet sie in Obsidian. Notizen einer Liste oder eines Projekts erscheinen bei jedem ToDo darin
+- **Vorschau in der App:** Ein Klick auf eine Notiz zeigt sie rechts als Leseansicht. Dazu gehören Eigenschaften aus dem
+  Frontmatter, Tabellen, Listen und Aufgaben, Callouts (`> [!info]`), Code, Hervorhebungen und Bilder aus dem Vault
+  (`![[…png]]`). Wikilinks springen zur nächsten Notiz, *Zurück* (`Alt+←`) kehrt zurück. Strg+Klick oder der Knopf
+  *Obsidian* öffnet die Notiz in Obsidian. Rohes HTML wird als Text gezeigt, Bilder aus dem Netz werden nicht geladen
+- Notizen einer Liste oder eines Projekts erscheinen bei jedem ToDo darin
   gestrichelt („von Projekt / Liste“)
 - Jeder neue Termin aus einer Vorlage bekommt deren Notizen, z. B. die Kampagnen-Übersicht an jeder Session
-- **Befehlspalette** (`Strg+K`) findet auch Notizen und öffnet sie direkt
+- **Befehlspalette** (`Strg+K`) findet auch Notizen und zeigt sie in der Vorschau
 - Umbenannte oder verschobene Notizen werden über den Dateinamen wiedergefunden, fehlende als „nicht gefunden“ markiert.
   Der Index aktualisiert sich, sobald sich Dateien im Vault ändern (auch durch Remotely Save). Vorlagen-Ordner von
   Templates und Templater werden ausgelassen
@@ -339,7 +343,7 @@ Konzept und Stufen: [OBSIDIAN.md](OBSIDIAN.md)
 - Nur **Windows** getestet; Installer ist nicht signiert (SmartScreen fragt beim ersten Installieren nach)
 - **Sync nur mit Google Kalender** – ToDos werden nicht zwischen Geräten abgeglichen
 - Google-Serien in einer anderen Zeitzone als der des PCs können rund um die Zeitumstellung um eine Stunde abweichen; `RDATE` wird nicht unterstützt
-- Obsidian: nur Notizen verknüpfen und öffnen; keine Vorschau in der App und kein Abgleich von ToDos im Tasks-Format
+- Obsidian: Notizen nur lesen, nicht bearbeiten; Dataview-Abfragen, Formeln und eingebettete Notizen erscheinen als Text bzw. Link; kein Abgleich von ToDos im Tasks-Format
 - Mehrtägige Termine mit Uhrzeit erscheinen in Tag und Woche pro Tag als eigenes Stück im Raster
 - Ein einzeln geänderter Termin einer Google-Serie kann nicht in einen anderen Kalender wandern (dort wird er als eigener Termin angelegt)
 - Discord: nur einzelne Termine lassen sich ankündigen (Serien: erst „Nur diesen Termin“), nur in Sprachkanälen oder mit Ort,

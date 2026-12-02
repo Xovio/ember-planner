@@ -82,7 +82,9 @@ const obsidian: ObsidianApi = {
   index: (vaults: VaultRef[]) => ipcRenderer.invoke('obsidian:index', vaults),
   onChanged: (cb: (entries: NoteEntry[]) => void) => listen('obsidian:changed', cb),
   open: (absPath: string) => ipcRenderer.invoke('obsidian:open', absPath),
-  pickFolder: () => ipcRenderer.invoke('obsidian:pickFolder')
+  pickFolder: () => ipcRenderer.invoke('obsidian:pickFolder'),
+  read: (absPath: string) => ipcRenderer.invoke('obsidian:read', absPath),
+  image: (noteAbsPath: string, ref: string) => ipcRenderer.invoke('obsidian:image', noteAbsPath, ref)
 }
 
 function listen<T>(channel: string, cb: (payload: T) => void): () => void {

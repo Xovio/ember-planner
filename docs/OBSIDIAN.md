@@ -1,6 +1,6 @@
 # Obsidian-Anbindung – Konzept
 
-**Status:** Stufe 1 gebaut (26. November 2026). Vorschau (1b) und die weiteren Stufen sind Konzept.
+**Status:** Stufe 1 gebaut (26. November 2026), Vorschau 1b gebaut (2. Dezember 2026). Die weiteren Stufen sind Konzept.
 
 ## Ausgangslage
 
@@ -68,7 +68,7 @@ interface NoteLink {
 | Stufe | Inhalt |
 |---|---|
 | 1 | Vaults wählen, Index und Suche, Notizen an Terminen, ToDos, Projekten und Vorlagen verknüpfen, in Obsidian öffnen, Befehlspalette |
-| 1b | Vorschau in der App (Markdown lesbar darstellen, Wikilinks, Bilder) |
+| 1b ✅ | Vorschau in der App (Markdown lesbar darstellen, Wikilinks, Bilder). Klick auf einen Chip zeigt die Vorschau, Strg+Klick öffnet Obsidian |
 | 2 | `[[` in Titel- und Notizfeldern schlägt Vault-Notizen vor und legt den Link an |
 | 3 | Aus einer Notiz ToDos ableiten (mit der Claude-Anbindung, immer als Entwurf mit Bestätigung) |
 | später | Session-Notizen mit Datum → Termine; Tasks-Sync, falls ToDos künftig in Obsidian entstehen; Boards direkt in einen Vault exportieren |
