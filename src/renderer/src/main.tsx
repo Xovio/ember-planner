@@ -8,9 +8,12 @@ import './styles/ux.css'
 import './styles/ideas.css'
 import './plugins/core'
 import { App } from './App'
+import { ErrorBoundary } from './components/ErrorBoundary'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary scope="app">
+      <App />
+    </ErrorBoundary>
   </StrictMode>
 )

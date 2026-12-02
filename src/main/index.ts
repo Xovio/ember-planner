@@ -286,6 +286,13 @@ function createWindow(): void {
     }
   })
 
+  // a crashed or hung page would otherwise stay an empty window until the app is quit
+  win.webContents.on('render-process-gone', (_e, details) => {
+    console.error('[window] renderer gone', details.reason, details.exitCode)
+    if (details.reason !== 'clean-exit') win?.webContents.reload()
+  })
+  win.on('unresponsive', () => console.error('[window] renderer unresponsive'))
+
   // external links open in the default browser
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:/.test(url)) shell.openExternal(url)

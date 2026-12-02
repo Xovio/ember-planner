@@ -70,7 +70,7 @@ export class DataCore {
   /** change from outside the UI (sync); broadcast to the UI as a numbered patch */
   applyRemote(patch: DataPatch): RemoteChange | null {
     if (isEmptyPatch(patch)) return null
-    this.data = applyPatch(this.data, patch)
+    this.data = normalizeData(applyPatch(this.data, patch))
     const change = this.log.record(patch)
     this.changed()
     for (const l of this.listeners) l.onRemoteChange?.(change, this.data)
