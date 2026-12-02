@@ -59,11 +59,26 @@ Deine Daten gehen dabei nur zwischen deinem PC und Google hin und her, es gibt k
 Solange das Projekt im Status **„Testen“** steht, verfällt die Anmeldung nach **7 Tagen**. Danach musst du dich neu verbinden.
 Das vermeidest du so:
 
-1. Öffne **Zielgruppe** (bzw. **OAuth-Zustimmungsbildschirm**).
-2. Klicke unter Veröffentlichungsstatus auf **App veröffentlichen** und bestätige.
+1. Öffne **Branding** und trage ein (die Seiten liegen in `site/` und werden über GitHub Pages veröffentlicht):
 
-Eine Überprüfung durch Google ist für den eigenen Gebrauch nicht nötig. Die Warnung „nicht überprüft“ erscheint
-weiterhin bei der Anmeldung, die Anmeldung bleibt aber gültig.
+   | Feld | Wert |
+   |---|---|
+   | App-Logo | [`site/logo.png`](../site/logo.png) (120 × 120) |
+   | Startseite der Anwendung | `https://xovio.github.io/ember-planner/` |
+   | Link zur Datenschutzerklärung | `https://xovio.github.io/ember-planner/datenschutz.html` |
+   | Link zu den Nutzungsbedingungen | `https://xovio.github.io/ember-planner/nutzungsbedingungen.html` |
+   | Autorisierte Domain | `xovio.github.io` |
+
+2. Öffne **Zielgruppe** (bzw. **OAuth-Zustimmungsbildschirm**).
+3. Klicke unter Veröffentlichungsstatus auf **App veröffentlichen** und bestätige.
+
+Ohne Logo ist eine Überprüfung durch Google für den eigenen Gebrauch nicht nötig. Die Warnung „nicht überprüft“
+erscheint weiterhin bei der Anmeldung, die Anmeldung bleibt aber gültig.
+
+**Mit Logo** verlangt Google eine Marken-Überprüfung (einige Werktage), bevor Logo und Name auf dem Anmeldebildschirm
+erscheinen. Dafür muss die Domain `xovio.github.io` in der [Google Search Console](https://search.google.com/search-console)
+bestätigt sein. Bei GitHub Pages geht das nur an der Wurzel der Domain, also über ein eigenes Repo
+`Xovio/xovio.github.io`, in das die Bestätigungsdatei der Search Console kommt.
 
 ## 7. Geräte-Sync (optional)
 
