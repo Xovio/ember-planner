@@ -1,6 +1,6 @@
 # Funktionen & Umfang
 
-Stand: Version 0.8 (26. November 2026: Projekte mit Unterlisten, ToDo-Vorlagen, Wochenrückblick, Sonntagsreset, Completionist-Bonus, Begleiter-Figur, mehr Kleidung, Möbel und Charakter-Optionen). Was die App heute kann, wo ihre Grenzen liegen und was bewusst noch fehlt.
+Stand: Version 0.9 (2. Dezember 2026: Obsidian-Notizen verknüpfen, Vorschau in der App und `[[`-Vorschläge beim Tippen; Geräte-Sync über Google Drive, die Handy-App ist noch im Test). Was die App heute kann, wo ihre Grenzen liegen und was bewusst noch fehlt.
 Ausblick und Ideen stehen in der [Roadmap](ROADMAP.md).
 
 ## Aufbau der Oberfläche
