@@ -4252,6 +4252,29 @@ input[type='time'].input {
   }
 
   /* other pages */
+  /* year heatmap: 53 weeks have to fit, so cells may get very small */
+  .hm-grid {
+    gap: 1.5px;
+  }
+  .hm-cell {
+    min-width: 0;
+    border-radius: 1.5px;
+  }
+  .hm-dows {
+    width: 14px;
+    font-size: 9px;
+  }
+  .hm-months {
+    margin-left: 20px;
+    font-size: 10px;
+  }
+  /* twelve month names don't fit next to each other: every other one is enough */
+  .hm-months span:nth-child(even) {
+    visibility: hidden;
+  }
+  .hm-body {
+    gap: 4px;
+  }
   .character-page,
   .character-page.room-mode {
     grid-template-columns: minmax(0, 1fr);
