@@ -4137,8 +4137,54 @@ input[type='time'].input {
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .titlebar {
-    height: 34px;
+  /* the app name bar is only room lost on a phone; the desktop window keeps it for its window buttons */
+  :root {
+    --titlebar-h: 34px;
+  }
+  .app:has(> .titlebar:not(.has-overlay)) {
+    --titlebar-h: 0px;
+    /* the status bar, where the WebView draws below it (Capacitor sets the variable) */
+    padding-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  }
+  .titlebar:not(.has-overlay) {
+    display: none;
+  }
+
+  /* "Mehr" in the bottom bar: a small sheet above it */
+  .nav-more-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgb(0 0 0 / 0.35);
+  }
+  .nav-more {
+    position: fixed;
+    right: 8px;
+    bottom: calc(var(--phone-nav-h) + 8px);
+    z-index: 61;
+    min-width: 200px;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-lg);
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .nav-more-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 48px;
+    padding: 0 14px;
+    border-radius: var(--radius);
+    color: var(--text-1);
+    font-size: 15px;
+    font-weight: 550;
+  }
+  .nav-more-item.active {
+    background: var(--accent-soft);
+    color: var(--accent-text);
   }
 
   /* calendar: toolbar in two rows, side column as full page */
@@ -4175,7 +4221,7 @@ input[type='time'].input {
   /* .app-body: wins over the 900 px drawer rule in ux.css */
   .app-body .right-panel {
     position: fixed;
-    top: 34px;
+    top: calc(var(--titlebar-h) + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));
     left: 0;
     right: 0;
     bottom: var(--phone-nav-h);
