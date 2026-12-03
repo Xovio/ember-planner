@@ -3293,8 +3293,15 @@ input[type='time'].input {
 .char-panel {
   padding: 20px;
   display: grid;
+  /* one column that never grows past the card: wide tab bars scroll instead */
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   min-width: 0;
+}
+.char-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .char-welcome {
   display: flex;
@@ -3323,7 +3330,7 @@ input[type='time'].input {
 }
 .look-row {
   display: grid;
-  grid-template-columns: 90px 1fr;
+  grid-template-columns: 90px minmax(0, 1fr);
   align-items: center;
   gap: 12px;
   font-size: 13px;
@@ -4245,9 +4252,59 @@ input[type='time'].input {
   }
 
   /* other pages */
-  .character-page {
+  .character-page,
+  .character-page.room-mode {
     grid-template-columns: minmax(0, 1fr);
     padding: 14px;
+  }
+  .char-panel {
+    padding: 12px;
+  }
+  .char-panel.folded {
+    gap: 0;
+  }
+  .room-stage {
+    padding: 14px;
+  }
+  .room-stage .char-stage-head {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .room-head-actions {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .room-toolbar {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .room-hint {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .char-panel-head {
+    justify-content: space-between;
+  }
+  .char-panel-head .segmented,
+  .char-panel > .segmented {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .char-panel .segmented button {
+    flex-shrink: 0;
+  }
+  .look-row .segmented {
+    flex-wrap: wrap;
+    height: auto;
+    max-width: 100%;
+  }
+  .char-panel-fold svg {
+    transition: transform 0.15s;
+  }
+  .char-panel:not(.folded) .char-panel-fold svg {
+    transform: rotate(180deg);
   }
   .char-stage {
     position: static;
