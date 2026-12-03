@@ -543,3 +543,35 @@
   display: flex;
   justify-content: space-between;
 }
+
+/* phone: the board list and an open board take turns (IdeasPage), toolbar wraps */
+@media (max-width: 760px) {
+  .ideas-page.phone-list .ideas-list {
+    width: 100%;
+    border-right: none;
+    padding: 16px 12px;
+  }
+  .ideas-page.phone-list .ideas-item {
+    padding: 12px;
+  }
+  .board-toolbar {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    padding: 6px 8px;
+  }
+  .board-zoom {
+    margin-left: 0;
+    padding-left: 6px;
+  }
+  .board-toolbar-spacer {
+    display: none;
+  }
+  .board-title {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+  }
+  .board-back {
+    order: -1;
+  }
+}

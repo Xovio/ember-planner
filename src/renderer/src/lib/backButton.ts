@@ -20,6 +20,7 @@ export function useBackButton(): void {
       if (st.quickCreate) return st.setQuickCreate(null)
       if (st.selection) return st.clearSelection()
       if (isNarrow() && st.page === 'plan' && st.data?.settings.showTodoPanel) return st.togglePanel(false)
+      if (isNarrow() && st.page === 'ideas' && st.boardId) return st.openBoard(null)
       if (st.page !== 'plan') return st.setPage('plan')
       void NativeApp.minimizeApp()
     })
