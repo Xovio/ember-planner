@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Archive, Coins, Lock, Moon, RotateCw, Sun, Sunrise, Sunset, Wand2 } from 'lucide-react'
+import { Archive, ChevronDown, Coins, Lock, Moon, RotateCw, Sun, Sunrise, Sunset, Wand2 } from 'lucide-react'
 import { ATTRS, attrLevel, attrXp, coinBalance } from '@shared/character'
 import {
   FURNITURE,
@@ -17,6 +17,7 @@ import {
 } from '@shared/room'
 import type { PlacedFurniture } from '@shared/types'
 import { useStore } from '../../../store'
+import { useIsNarrow } from '../../../lib/narrow'
 import { RoomScene } from './RoomScene'
 import { IdlePanel } from './IdlePanel'
 import { idleTarget } from '@shared/idle'
@@ -60,6 +61,19 @@ export function RoomView(): React.JSX.Element {
   const [hint, setHint] = useState<string | null>(null)
   const [light, setLight] = useState<LightMode>('auto')
   const [tab, setTab] = useState<'chest' | 'shop' | 'idle'>('chest')
+  // on the phone the panel sits below the room and starts folded, so the room stays in view
+  const narrow = useIsNarrow()
+  const [panelOpen, setPanelOpen] = useState(false)
+  const showPanel = !narrow || panelOpen
+  const pickTab = (t: typeof tab): void => {
+    if (narrow && panelOpen && t === tab) return setPanelOpen(false)
+    setTab(t)
+    setPanelOpen(true)
+  }
+  /** after placing something on the phone, fold the panel so the room (and the new piece) is visible */
+  const foldOnPhone = (): void => {
+    if (narrow) setPanelOpen(false)
+  }
   const stage = useRef<HTMLDivElement>(null)
   const hidden = useHidden()
   const { actor, play } = useIdleActor(ch, !editing && !hidden)
@@ -217,24 +231,39 @@ export function RoomView(): React.JSX.Element {
         </div>
       </section>
 
-      <section className="char-panel card">
-        <div className="segmented" role="tablist" aria-label="Bereich">
-          <button role="tab" aria-selected={tab === 'chest'} className={tab === 'chest' ? 'on' : ''} onClick={() => setTab('chest')}>
-            Kiste
-          </button>
-          <button role="tab" aria-selected={tab === 'shop'} className={tab === 'shop' ? 'on' : ''} onClick={() => setTab('shop')}>
-            Möbel-Shop
-          </button>
-          <button role="tab" aria-selected={tab === 'idle'} className={tab === 'idle' ? 'on' : ''} onClick={() => setTab('idle')}>
-            Animationen
-          </button>
+      <section className={`char-panel card ${showPanel ? '' : 'folded'}`}>
+        <div className="char-panel-head">
+          <div className="segmented" role="tablist" aria-label="Bereich">
+            <button role="tab" aria-selected={showPanel && tab === 'chest'} className={showPanel && tab === 'chest' ? 'on' : ''} onClick={() => pickTab('chest')}>
+              Kiste
+            </button>
+            <button role="tab" aria-selected={showPanel && tab === 'shop'} className={showPanel && tab === 'shop' ? 'on' : ''} onClick={() => pickTab('shop')}>
+              Möbel-Shop
+            </button>
+            <button role="tab" aria-selected={showPanel && tab === 'idle'} className={showPanel && tab === 'idle' ? 'on' : ''} onClick={() => pickTab('idle')}>
+              Animationen
+            </button>
+          </div>
+          {narrow && (
+            <button
+              className="icon-btn char-panel-fold"
+              onClick={() => (panelOpen ? setPanelOpen(false) : pickTab(tab))}
+              aria-expanded={panelOpen}
+              aria-label={panelOpen ? 'Einklappen' : 'Aufklappen'}
+              title={panelOpen ? 'Einklappen' : 'Aufklappen'}
+            >
+              <ChevronDown size={18} />
+            </button>
+          )}
         </div>
-        {tab === 'chest' && <Chest onPlace={place} onPick={(id) => (startEditing(), setSelected(id))} selected={selected} />}
-        {tab === 'shop' && <FurnitureShop onPlace={place} coins={coins} />}
-        {tab === 'idle' && (
+        {showPanel && tab === 'chest' && (
+          <Chest onPlace={(f) => (place(f), foldOnPhone())} onPick={(id) => (startEditing(), setSelected(id), foldOnPhone())} selected={selected} />
+        )}
+        {showPanel && tab === 'shop' && <FurnitureShop onPlace={(f) => (place(f), foldOnPhone())} coins={coins} />}
+        {showPanel && tab === 'idle' && (
           <IdlePanel
             current={actor.idle?.id ?? null}
-            onPlay={(id) => (stopEditing(), play(id))}
+            onPlay={(id) => (stopEditing(), play(id), foldOnPhone())}
             reach={(d) => !d.needs || !!idleTarget(ch.room, d, [Math.round(actor.x), Math.round(actor.y)], ch.look.wheelchair)}
           />
         )}
