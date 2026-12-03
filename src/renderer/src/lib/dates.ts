@@ -24,6 +24,9 @@ export function fromLocal(date: string, time = '00:00'): Date {
   return new Date(y, m - 1, d, hh || 0, mm || 0, 0, 0)
 }
 
+/** days the week view shows on a phone, starting at the picked day */
+export const PHONE_WEEK_DAYS = 3
+
 export function daysOfRange(start: Date, count: number): Date[] {
   return Array.from({ length: count }, (_, i) => addDays(start, i))
 }

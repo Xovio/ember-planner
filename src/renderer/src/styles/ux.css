@@ -1786,3 +1786,128 @@ fieldset.details-body:disabled {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* ── month on a phone (MonthPhone): dots in the grid, the picked day listed below ── */
+.mphone {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.mphone-head,
+.mphone-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  padding: 0 6px;
+}
+.mphone-head div {
+  padding: 6px 0;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-3);
+}
+.mphone-grid {
+  row-gap: 2px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.mphone-cell {
+  height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  padding-top: 4px;
+  border-radius: 10px;
+  color: var(--text-1);
+}
+.mphone-cell.outside {
+  color: var(--text-3);
+}
+.mphone-num {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.mphone-cell.holiday .mphone-num {
+  color: var(--accent-text);
+}
+.mphone-cell.today .mphone-num {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.mphone-cell.picked .mphone-num {
+  background: var(--accent);
+  color: var(--text-on-accent);
+  box-shadow: none;
+}
+.mphone-dots {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 6px;
+}
+.mphone-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--c, var(--text-3));
+}
+.mphone-dot.dl {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.3px var(--text-2);
+}
+.mphone-dot.dl.hard {
+  box-shadow: inset 0 0 0 1.3px var(--accent);
+}
+.mphone-more {
+  font-size: 9px;
+  line-height: 1;
+  color: var(--text-3);
+}
+.mphone-day {
+  padding: 12px 12px 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mphone-day-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mphone-day-head > div {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.mphone-day-head strong {
+  font-size: 16px;
+}
+.mphone-day-head span {
+  color: var(--text-2);
+  font-size: 13px;
+}
+.mphone-deadlines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mphone-empty {
+  color: var(--text-3);
+  font-size: 13px;
+  padding: 8px 0;
+}

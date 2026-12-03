@@ -28,6 +28,7 @@ import { applyPatch, type RemoteChange } from '@shared/patch'
 import { isCalendarLocked } from '@shared/google'
 import { api, isDemo } from './lib/api'
 import { isNarrow } from './lib/narrow'
+import { PHONE_WEEK_DAYS } from './lib/dates'
 import { holidayOn } from '@shared/holidays'
 import { daysBetween, localDate, nextRecurrence, parseLocalDate, weeklyRollover } from '@shared/todo'
 import { completeRepeatable, cooldownLeft, formatLeft, isCoolingDown, undoRepeatable } from '@shared/repeatable'
@@ -486,7 +487,9 @@ export const useStore = create<State>((set, get) => {
         view === 'day'
           ? addDays(cursor, dir)
           : view === 'week'
-            ? addWeeks(cursor, dir)
+            ? isNarrow()
+              ? addDays(cursor, dir * PHONE_WEEK_DAYS)
+              : addWeeks(cursor, dir)
             : view === 'month'
               ? addMonths(cursor, dir)
               : addWeeks(cursor, dir * 4)
