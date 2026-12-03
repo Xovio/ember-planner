@@ -14,6 +14,7 @@ export function useBackButton(): void {
     const handle = NativeApp.addListener('backButton', () => {
       const st = useStore.getState()
       if (st.confirm) return st.askConfirm(null)
+      if (st.navMore) return st.setNavMore(false)
       if (st.contextMenu) return st.closeMenu()
       if (st.overlay) return st.closeOverlay()
       if (st.preview) return st.setPreview(null)

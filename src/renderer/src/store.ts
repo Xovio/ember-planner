@@ -142,6 +142,8 @@ interface State {
   data: AppData | null
   page: Page
   settingsTab: SettingsTab
+  /** phone: the "Mehr" sheet of the bottom navigation is open */
+  navMore: boolean
   view: CalendarViewKind
   cursor: Date
   rightTab: RightTab
@@ -173,6 +175,7 @@ interface State {
   /** opens Optionen on a tab, optionally scrolled to a section (element id) */
   openSettings(tab: SettingsTab, sectionId?: string): void
   setSettingsTab(tab: SettingsTab): void
+  setNavMore(open: boolean): void
   setView(v: CalendarViewKind): void
   setCursor(d: Date): void
   step(dir: -1 | 1): void
@@ -430,6 +433,7 @@ export const useStore = create<State>((set, get) => {
     data: null,
     page: 'plan',
     settingsTab: 'look',
+    navMore: false,
     view: 'week',
     cursor: startOfDay(new Date()),
     rightTab: 'todos',
@@ -473,12 +477,13 @@ export const useStore = create<State>((set, get) => {
     },
 
     /* ── navigation ── */
-    setPage: (page) => set({ page, quickCreate: null, preview: null, picked: [] }),
+    setPage: (page) => set({ page, quickCreate: null, preview: null, picked: [], navMore: false }),
     openSettings(settingsTab, sectionId) {
       set({ page: 'settings', settingsTab, quickCreate: null, preview: null, picked: [] })
       if (sectionId) setTimeout(() => document.getElementById(sectionId)?.scrollIntoView({ block: 'start' }), 50)
     },
     setSettingsTab: (settingsTab) => set({ settingsTab }),
+    setNavMore: (navMore) => set({ navMore }),
     setView: (view) => set({ view, page: 'plan', quickCreate: null, preview: null }),
     setCursor: (d) => set({ cursor: startOfDay(d) }),
     step(dir) {
