@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef } from 'react'
-import { endOfWeek, isSameMonth, isSameYear, startOfWeek } from 'date-fns'
+import { addDays, endOfWeek, isSameMonth, isSameYear, startOfWeek } from 'date-fns'
 import { ChevronLeft, ChevronRight, PanelRightOpen, Plus, Search, Undo2, Redo2 } from 'lucide-react'
 import type { CalendarViewKind } from '@shared/types'
 import { useStore } from '../store'
@@ -8,6 +8,9 @@ import { MiniMonth } from '../components/calendar/MiniMonth'
 import { CalendarList } from '../components/calendar/CalendarList'
 import { TimeGrid } from '../components/calendar/TimeGrid'
 import { MonthGrid } from '../components/calendar/MonthGrid'
+import { MonthPhone } from '../components/calendar/MonthPhone'
+import { PHONE_WEEK_DAYS } from '../lib/dates'
+import { useIsNarrow } from '../lib/narrow'
 import { AgendaList } from '../components/calendar/AgendaList'
 import { CategoriesSection, ListsSection, SmartViews } from '../components/todos/ListNav'
 import { RightPanel } from '../components/RightPanel'
@@ -41,7 +44,12 @@ export function CalendarPage(): React.JSX.Element {
   const canUndo = useStore((s) => s.canUndo)
   const canRedo = useStore((s) => s.canRedo)
 
-  const weekDays = useMemo(() => daysOfRange(startOfWeek(cursor, WEEK), 7), [cursor])
+  // on a phone "Woche" shows three days from the picked one: seven columns are unreadable there
+  const narrow = useIsNarrow()
+  const weekDays = useMemo(
+    () => (narrow ? daysOfRange(cursor, PHONE_WEEK_DAYS) : daysOfRange(startOfWeek(cursor, WEEK), 7)),
+    [cursor, narrow]
+  )
   const dayDays = useMemo(() => [cursor], [cursor])
   const showTodos = (): void => setRightTab('todos')
 
@@ -78,7 +86,7 @@ export function CalendarPage(): React.JSX.Element {
               <ChevronRight size={18} />
             </button>
           </div>
-          <h1 className="toolbar-title">{rangeTitle(view, cursor)}</h1>
+          <h1 className="toolbar-title">{rangeTitle(view, cursor, narrow)}</h1>
           <div className="btn-pair desk-only">
             <button className="icon-btn" onClick={undo} disabled={!canUndo} title="Rückgängig (Strg+Z)" aria-label="Rückgängig">
               <Undo2 size={17} />
@@ -100,7 +108,7 @@ export function CalendarPage(): React.JSX.Element {
                 onClick={() => setView(v.id)}
                 title={`${v.label} (${v.key})`}
               >
-                {v.label}
+                {narrow && v.id === 'week' ? '3 Tage' : v.label}
               </button>
             ))}
           </div>
@@ -114,7 +122,7 @@ export function CalendarPage(): React.JSX.Element {
         <div className="view-host" ref={hostRef}>
           {view === 'week' && <TimeGrid days={weekDays} />}
           {view === 'day' && <TimeGrid days={dayDays} />}
-          {view === 'month' && <MonthGrid />}
+          {view === 'month' && (narrow ? <MonthPhone /> : <MonthGrid />)}
           {view === 'agenda' && <AgendaList />}
         </div>
       </section>
@@ -126,7 +134,7 @@ export function CalendarPage(): React.JSX.Element {
   )
 }
 
-function rangeTitle(view: CalendarViewKind, cursor: Date): React.ReactNode {
+function rangeTitle(view: CalendarViewKind, cursor: Date, narrow: boolean): React.ReactNode {
   if (view === 'day') {
     return (
       <>
@@ -135,8 +143,8 @@ function rangeTitle(view: CalendarViewKind, cursor: Date): React.ReactNode {
     )
   }
   if (view === 'week') {
-    const s = startOfWeek(cursor, WEEK)
-    const e = endOfWeek(cursor, WEEK)
+    const s = narrow ? cursor : startOfWeek(cursor, WEEK)
+    const e = narrow ? addDays(cursor, PHONE_WEEK_DAYS - 1) : endOfWeek(cursor, WEEK)
     const label = isSameMonth(s, e)
       ? `${fmt(s, 'd.')} – ${fmt(e, 'd. MMMM')}`
       : isSameYear(s, e)
